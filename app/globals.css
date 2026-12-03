@@ -3938,7 +3938,7 @@ body {
 .welcome-intro-steam-two { animation-delay: 140ms; }
 .welcome-intro-steam-three { animation-delay: 280ms; }
 .welcome-intro-footer { position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; gap: 14px; padding: 0 20px max(26px, env(safe-area-inset-bottom, 0px)); color: #7e6b55; font-size: 10px; letter-spacing: .5px; }
-.welcome-intro-footer > span { width: 26px; height: 1px; background: #d4c0a1; }
+.welcome-intro-footer > .wi-foot-rule { width: 26px; height: 1px; background: #d4c0a1; }
 .welcome-intro-leaving { pointer-events: none; animation: welcome-surface-out 380ms cubic-bezier(.55,0,.2,1) both; }
 .customer-arrived > :is(.top-header, .order-mode-container, .category-nav, .main-content) { animation: customer-arrival 480ms cubic-bezier(.16,1,.3,1) both; }
 .customer-arrived > .order-mode-container { animation-delay: 50ms; }
@@ -3969,7 +3969,7 @@ body {
  .welcome-intro-seal { padding: 8px 10px; font-size: 8px; border-radius: 9px; bottom: 6%; }
  .welcome-intro-seal-icon { width: 22px; height: 22px; }
  .welcome-intro-footer { font-size: 8px; gap: 9px; padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
- .welcome-intro-footer > span { width: 18px; }
+ .welcome-intro-footer > .wi-foot-rule { width: 18px; }
 }
 @media (max-height: 620px) and (orientation: portrait) {
  .welcome-intro-art { width: min(48vw, 170px); }
@@ -8828,6 +8828,19 @@ body {
   background: linear-gradient(145deg, #eaf5ee 0%, #d8ede1 100%);
   border: 1px solid #b5dac4;
   color: #1f6b53;
+}
+
+/* Footer text keeps its natural height; only ornaments have fixed dimensions. */
+.welcome-intro-footer > .wi-foot-caption {
+  min-width: 0;
+  max-width: 48ch;
+  text-align: center;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.welcome-intro-footer > :is(.wi-foot-rule, .wi-foot-diamond) {
+  flex-shrink: 0;
 }
 
 /* Footer hairline & diamond */

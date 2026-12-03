@@ -441,7 +441,7 @@ export default function WelcomeIntro({ onComplete }) {
       <footer className="welcome-intro-footer">
         <span className="wi-foot-rule" />
         <span className="wi-foot-diamond" aria-hidden="true" />
-        <span>Katering harian, selalu dekat di hati</span>
+        <span className="wi-foot-caption">Katering harian, selalu dekat di hati</span>
         <span className="wi-foot-diamond" aria-hidden="true" />
         <span className="wi-foot-rule" />
       </footer>
