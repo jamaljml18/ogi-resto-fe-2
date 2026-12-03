@@ -4,12 +4,13 @@ import { createPortal } from "react-dom";
 import OgiLogo from "./OgiLogo";
 
 const WELCOME_HOLD_MS = 3800;
-const WELCOME_EXIT_MS = 420;
+const WELCOME_EXIT_MS = 320;
 
-export default function WelcomeIntro({ onComplete }) {
+export default function WelcomeIntro({ onComplete, onLeaveStart }) {
   const [phase, setPhase] = useState("hidden");
   const dialog = useRef(null),
-    completed = useRef(false);
+    completed = useRef(false),
+    leaveStarted = useRef(false);
   const visible = phase !== "hidden";
 
   useEffect(() => {
@@ -45,6 +46,10 @@ export default function WelcomeIntro({ onComplete }) {
 
   useEffect(() => {
     if (phase === "hidden") return;
+    if (phase === "leaving" && !leaveStarted.current) {
+      leaveStarted.current = true;
+      onLeaveStart?.();
+    }
     const timer = setTimeout(
       () => {
         if (phase === "open") setPhase("leaving");
@@ -59,7 +64,7 @@ export default function WelcomeIntro({ onComplete }) {
       phase === "open" ? WELCOME_HOLD_MS : WELCOME_EXIT_MS,
     );
     return () => clearTimeout(timer);
-  }, [phase, onComplete]);
+  }, [phase, onComplete, onLeaveStart]);
 
   useEffect(() => {
     if (!visible) return;

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import TabletopBackdrop from './TabletopBackdrop';
 import HeaderView from './HeaderView';
 import CulinaryHeroView from './CulinaryHeroView';
 import WelcomeIntro from './WelcomeIntro';
@@ -14,11 +15,24 @@ import AdminModalView from './AdminModalView';
 
 
 export default function CateringView({presenter, showWelcome = true}) {
+  const [paperTurn, setPaperTurn] = useState('idle');
   const [arrived, setArrived] = useState(false);
-  const finishWelcome = useCallback(() => setArrived(true), []);
+  const startWelcomeLeave = useCallback(() => setPaperTurn('ready'), []);
+  const finishWelcome = useCallback(() => {
+    setArrived(true);
+    setPaperTurn(current => (current === 'ready' ? 'turning' : 'idle'));
+  }, []);
+  const finishPaperTurn = useCallback(() => setPaperTurn('idle'), []);
+  useEffect(() => {
+    if (paperTurn !== 'turning') return;
+    const timer = setTimeout(() => setPaperTurn('idle'), 850);
+    return () => clearTimeout(timer);
+  }, [paperTurn]);
   const hasCart = presenter.cartSummary?.totalItems > 0;
   return (
-    <div className={'menu-book-stage' + (showWelcome && arrived ? ' customer-arrived-book' : '')}>
+    <div className="dining-table-surface">
+      <TabletopBackdrop />
+      <div className={'menu-book-stage' + (showWelcome && arrived ? ' customer-arrived-book' : '')}>
       {/* Wide-screen hardcover menu book physical craft accents (decorative only) */}
       <div className="menu-book-craft" aria-hidden="true">
         <span className="book-spine-ribs">
@@ -35,7 +49,19 @@ export default function CateringView({presenter, showWelcome = true}) {
       </div>
 
       <div className={'app-wrapper' + (showWelcome && arrived ? ' customer-arrived' : '') + (hasCart ? ' has-floating-cart' : '')}>
-      {showWelcome && <WelcomeIntro onComplete={finishWelcome} />}
+      {showWelcome && paperTurn !== 'idle' && (
+        <div className={'book-paper-turn-stage' + (paperTurn === 'turning' ? ' is-turning' : '')} aria-hidden="true">
+          <div className="book-turn-reveal-shade" />
+          <div className="book-paper-turn-leaf" onAnimationEnd={finishPaperTurn}>
+            <div className="book-paper-leaf-inner">
+              <span className="book-paper-leaf-eyebrow">Daftar Sajian Harian</span>
+              <span className="book-paper-leaf-title">Ogi Resto</span>
+              <span className="book-paper-leaf-rule" />
+            </div>
+          </div>
+        </div>
+      )}
+      {showWelcome && <WelcomeIntro onLeaveStart={startWelcomeLeave} onComplete={finishWelcome} />}
       {/* VIEW: HEADER BRAND & PENCARIAN (Tanpa Tombol Admin) */}
       <HeaderView
         searchQuery={presenter.searchQuery}
@@ -148,6 +174,7 @@ export default function CateringView({presenter, showWelcome = true}) {
         onExportKasbonCsv={presenter.handleExportKasbonCsv} onToggleKasbonPayment={presenter.handleToggleKasbonPayment}
       />
       </div>
+    </div>
     </div>
   );
 }

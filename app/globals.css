@@ -10006,3 +10006,422 @@ body {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   LIGHTWEIGHT INNER PAPER-LEAF PAGE TURN (ONLY THE CREAM SHEET INSIDE BOOK)
+   Hardcover, brass corners, spine, & tabletop stay 100% still; pure 60fps GPU
+   ========================================================================== */
+.welcome-intro.welcome-intro-leaving {
+  pointer-events: none;
+  animation: ogi-welcome-soft-fade 320ms ease-out forwards !important;
+}
+
+@keyframes ogi-welcome-soft-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Confined strictly to the cream paper bounds inside .app-wrapper */
+.book-paper-turn-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  perspective: 1800px;
+}
+
+/* Soft receding shadow cast by the turning paper leaf onto the menu page below */
+.book-paper-turn-stage .book-turn-reveal-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(48, 22, 18, 0.24) 0%,
+    rgba(48, 22, 18, 0.1) 42%,
+    transparent 82%
+  );
+  transform-origin: left center;
+  opacity: 0.7;
+}
+
+.book-paper-turn-stage.is-turning .book-turn-reveal-shade {
+  will-change: transform, opacity;
+  animation: ogi-paper-cast-shadow 680ms cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+}
+
+/* Single lightweight cotton flyleaf that turns open from right to left */
+.book-paper-turn-leaf {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: min(26vh, 210px);
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #eae0ce 0%,
+    #f9f3e7 5%,
+    #fffdf8 78%,
+    #f1e5d2 100%
+  );
+  border-right: 1px solid rgba(181, 144, 88, 0.45);
+  box-shadow: 12px 0 28px rgba(48, 22, 18, 0.22);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book-paper-turn-leaf::before {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(181, 144, 88, 0.34);
+  border-radius: 4px 10px 10px 4px;
+  pointer-events: none;
+}
+
+/* Subtle fold lighting sweeping across the turning cotton leaf */
+.book-paper-turn-leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(52, 24, 20, 0.16) 0%,
+    transparent 24%,
+    rgba(255, 252, 245, 0.3) 64%,
+    rgba(72, 40, 24, 0.24) 100%
+  );
+}
+
+.book-paper-turn-stage.is-turning .book-paper-turn-leaf {
+  will-change: transform, opacity;
+  animation: ogi-paper-leaf-flip 680ms cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+}
+
+.book-paper-turn-stage.is-turning .book-paper-turn-leaf::after {
+  animation: ogi-paper-leaf-light 680ms cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+}
+
+.book-paper-leaf-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 0 24px;
+}
+
+.book-paper-leaf-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8c6b3f;
+}
+
+.book-paper-leaf-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(28px, 4.5vw, 40px);
+  color: #7c2439;
+  letter-spacing: -0.015em;
+}
+
+.book-paper-leaf-rule {
+  width: 56px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #c29958, transparent);
+}
+
+/* Keep book cover steady while inner paper turns */
+.menu-book-stage.customer-arrived-book {
+  animation: none !important;
+}
+
+.customer-arrived > :is(.top-header, .order-mode-container, .category-nav, .main-content) {
+  animation: none !important;
+}
+
+@keyframes ogi-paper-leaf-flip {
+  0% {
+    opacity: 1;
+    transform: rotateY(0deg) translateZ(0);
+  }
+  60% {
+    opacity: 1;
+    transform: rotateY(-70deg) translateZ(0);
+  }
+  88% {
+    opacity: 0.68;
+    transform: rotateY(-96deg) translateZ(0);
+  }
+  100% {
+    opacity: 0;
+    transform: rotateY(-106deg) translateZ(0);
+  }
+}
+
+@keyframes ogi-paper-leaf-light {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ogi-paper-cast-shadow {
+  0% {
+    opacity: 0.72;
+    transform: scaleX(1);
+  }
+  65% {
+    opacity: 0.3;
+    transform: scaleX(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-paper-turn-stage {
+    display: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   ARTISANAL DINING TABLETOP ILLUSTRATION BACKDROP (UNIFIED SCENE & LIGHTING)
+   Single warm top-left lamp, oak grain, horizontal woven placemat, & matching shadows
+   ========================================================================== */
+.menu-book-stage {
+  z-index: 1;
+}
+
+.tabletop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  /* Rich warm honey-oak restaurant table under soft top-left dining lamp */
+  background:
+    radial-gradient(ellipse 72% 62% at 32% 16%, rgba(255, 245, 224, 0.34) 0%, transparent 64%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 44%, rgba(56, 32, 16, 0.28) 100%),
+    linear-gradient(155deg, #cbb392 0%, #bda17e 52%, #ac8e6a 100%);
+}
+
+.tabletop-woodgrain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Horizontal woven linen placemat spanning behind the book AND the left/right cutlery */
+.tabletop-placemat {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(calc(100vw - 36px), 1390px);
+  height: min(68vh, 560px);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 80% 70% at 38% 30%, rgba(255, 250, 240, 0.42), transparent 70%),
+    linear-gradient(155deg, #e7dac5 0%, #dccbb0 55%, #d1bc9d 100%);
+  border: 1px solid rgba(255, 248, 234, 0.48);
+  box-shadow:
+    inset 0 0 0 9px transparent,
+    inset 0 0 0 10px rgba(154, 118, 72, 0.26),
+    inset 0 1px 0 rgba(255, 250, 242, 0.55),
+    10px 16px 32px rgba(52, 28, 12, 0.22),
+    3px 5px 10px rgba(42, 22, 10, 0.14);
+}
+
+/* Grounded directional contact shadow matching the exact top-left dining light */
+@media (min-width: 1024px) {
+  .menu-book-stage::before {
+    box-shadow:
+      inset 0 0 0 2px rgba(238, 206, 148, 0.24),
+      inset 0 0 0 4.5px rgba(48, 12, 22, 0.44),
+      inset 14px 0 20px -10px rgba(0, 0, 0, 0.45),
+      /* Tight ambient-occlusion contact edge directly on the placemat */
+      3px 5px 10px rgba(38, 18, 10, 0.34),
+      /* Directional top-left -> down-right cast shadow */
+      14px 22px 44px rgba(42, 21, 11, 0.36);
+  }
+}
+
+.tabletop-props {
+  display: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: min(92vh, 820px);
+  width: auto;
+  opacity: 0.94;
+}
+
+.tabletop-props-left {
+  left: max(6px, calc(50% - 705px));
+}
+
+.tabletop-props-right {
+  right: max(6px, calc(50% - 705px));
+}
+
+/* Show horizontal dining placemat on tablets & laptops */
+@media (min-width: 900px) {
+  .tabletop-placemat {
+    display: block;
+  }
+}
+
+/* Show full top-down tabletop props cleanly beside the book on wide screens */
+@media (min-width: 1180px) {
+  .tabletop-props {
+    display: block;
+  }
+}
+
+/* Keep extra-wide monitors nestled right on the placemat wings */
+@media (min-width: 1480px) {
+  .tabletop-props-left {
+    left: calc(50% - 720px);
+  }
+
+  .tabletop-props-right {
+    right: calc(50% - 720px);
+  }
+}
+
+/* Mobile stays ultra-light: warm toasted-oak tabletop tint around pocket menu book */
+@media (max-width: 767px) {
+  .tabletop-woodgrain,
+  .tabletop-placemat,
+  .tabletop-props {
+    display: none;
+  }
+}
+
+
+/* ==========================================================================
+   PHYSICALLY GROUNDED MENU BOOK ON TABLE (1:1 SCROLLING PLANE, ZERO FLOATING)
+   Tabletop, placemat, cutlery, & menu book move together as ONE real surface
+   ========================================================================== */
+body {
+  padding: 0 !important;
+  background: #bda17e !important;
+}
+
+.dining-table-surface {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: clip;
+  padding: 13px 12px 24px 14px;
+}
+
+/* Locked 1:1 to the scrolling table surface (NOT position: fixed) so book never floats */
+.tabletop-backdrop {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 72% 480px at 34% 160px, rgba(255, 245, 224, 0.34) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(54, 30, 14, 0.08) 0%, transparent 18%, transparent 86%, rgba(48, 26, 12, 0.16) 100%),
+    linear-gradient(90deg, rgba(52, 28, 12, 0.16) 0%, transparent 14%, transparent 86%, rgba(52, 28, 12, 0.16) 100%),
+    linear-gradient(160deg, #cbb392 0%, #bda17e 52%, #ad906c 100%) !important;
+}
+
+/* Woven linen placemat physically resting flat on the oak table directly under the book */
+.tabletop-placemat {
+  top: 224px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 36px), 1380px);
+  height: 410px;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 9px transparent,
+    inset 0 0 0 10px rgba(154, 118, 72, 0.28),
+    inset 0 1px 0 rgba(255, 250, 242, 0.5),
+    /* Tight flat-on-wood placemat contact edge */
+    1px 2px 3px rgba(34, 16, 7, 0.32),
+    4px 6px 12px rgba(42, 22, 10, 0.16) !important;
+}
+
+/* Table props anchored to the upper dining setting (scroll 1:1 with the book!) */
+.tabletop-props {
+  top: 28px !important;
+  transform: none !important;
+  height: 780px !important;
+  width: auto;
+  opacity: 0.96;
+}
+
+/* Grounded flat-on-table hardcover board thickness + razor-tight contact shadow (NO hovering halo) */
+.menu-book-stage::before {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(238, 206, 148, 0.22),
+    /* Physical rigid hardcover board edge thickness */
+    1.5px 2px 0 0 #2d0812,
+    /* Razor-tight ambient-occlusion contact crease directly touching the table */
+    2px 3px 5px rgba(24, 11, 5, 0.44),
+    /* Close-range grounded table shadow */
+    5px 7px 14px rgba(34, 16, 7, 0.22) !important;
+}
+
+@media (min-width: 641px) {
+  .dining-table-surface {
+    padding: 20px 24px 36px 26px;
+  }
+
+  .menu-book-stage::before {
+    box-shadow:
+      inset 0 0 0 2px rgba(238, 206, 148, 0.22),
+      2px 3px 0 0 #2d0812,
+      3px 4px 6px rgba(24, 11, 5, 0.46),
+      6px 9px 16px rgba(34, 16, 7, 0.24) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dining-table-surface {
+    padding: 32px 46px 54px;
+  }
+
+  .menu-book-stage::before {
+    box-shadow:
+      inset 0 0 0 2px rgba(238, 206, 148, 0.24),
+      inset 0 0 0 4.5px rgba(48, 12, 22, 0.44),
+      inset 14px 0 20px -10px rgba(0, 0, 0, 0.45),
+      /* Visible 3mm rigid hardcover board thickness sitting flush on the placemat */
+      2.5px 3.5px 0 0 #2b0811,
+      /* Tight dark ambient-occlusion contact seam directly on the placemat/wood */
+      3px 5px 7px rgba(22, 10, 4, 0.5),
+      /* Short grounded cast shadow (physically resting, NOT hovering) */
+      7px 11px 20px rgba(34, 16, 7, 0.26) !important;
+  }
+}
