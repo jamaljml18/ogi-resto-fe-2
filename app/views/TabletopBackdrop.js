@@ -26,9 +26,11 @@ export default function TabletopBackdrop() {
         </g>
       </svg>
 
-      {/* Wide woven linen dining placemat tying the left cutlery, menu book, & right cutlery into ONE setting */}
+      {/* Wide woven linen dining placemat running under the full menu book */}
       <div className="tabletop-placemat" />
 
+      {/* Sticky tabletop prop layer so side objects stay gracefully visible while scrolling */}
+      <div className="tabletop-sticky-props">
       {/* Left dining setting: porcelain jasmine teacup + folded napkin & sculpted 4-tine brass fork */}
       <svg
         className="tabletop-props tabletop-props-left"
@@ -201,6 +203,7 @@ export default function TabletopBackdrop() {
           <path d="M40 42a12 12 0 0 1 16-4" stroke="#f7dfaf" strokeWidth="1.6" strokeLinecap="round" opacity="0.58" />
         </g>
       </svg>
+      </div>
     </div>
   );
 }

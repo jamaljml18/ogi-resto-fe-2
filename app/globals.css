@@ -10341,13 +10341,13 @@ body {
   padding: 13px 12px 24px 14px;
 }
 
-/* Locked 1:1 to the scrolling table surface (NOT position: fixed) so book never floats */
+/* Locked to table height with overflow: clip so inner sticky props stay visible while scrolling */
 .tabletop-backdrop {
   position: absolute !important;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
+  overflow: clip !important;
   background:
     radial-gradient(ellipse 72% 480px at 34% 160px, rgba(255, 245, 224, 0.34) 0%, transparent 70%),
     linear-gradient(180deg, rgba(54, 30, 14, 0.08) 0%, transparent 18%, transparent 86%, rgba(48, 26, 12, 0.16) 100%),
@@ -10355,13 +10355,14 @@ body {
     linear-gradient(160deg, #cbb392 0%, #bda17e 52%, #ad906c 100%) !important;
 }
 
-/* Woven linen placemat physically resting flat on the oak table directly under the book */
+/* Woven linen placemat spans the full vertical length of the menu book */
 .tabletop-placemat {
-  top: 224px;
+  top: 22px !important;
+  bottom: 26px !important;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) !important;
   width: min(calc(100% - 36px), 1380px);
-  height: 410px;
+  height: auto !important;
   border-radius: 18px;
   box-shadow:
     inset 0 0 0 9px transparent,
@@ -10372,11 +10373,19 @@ body {
     4px 6px 12px rgba(42, 22, 10, 0.16) !important;
 }
 
-/* Table props anchored to the upper dining setting (scroll 1:1 with the book!) */
+/* Sticky viewport-height frame keeping side table objects visible all the way down */
+.tabletop-sticky-props {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+}
+
 .tabletop-props {
-  top: 28px !important;
-  transform: none !important;
-  height: 780px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  height: min(92vh, 800px) !important;
   width: auto;
   opacity: 0.96;
 }
