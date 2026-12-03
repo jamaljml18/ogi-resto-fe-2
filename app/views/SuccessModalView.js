@@ -26,9 +26,10 @@ export default function SuccessModalView({
 
   return (
     <>
-      <div className="modal-overlay">
-        <div className="modal-sheet" style={{ maxWidth: 520, borderRadius: 24 }}>
-          <div className="modal-body success-card" style={{ padding: '30px 24px' }}>
+      <div className="modal-overlay success-modal-overlay">
+        <div className="modal-sheet success-modal-sheet">
+          <div className="success-modal-ribbon" aria-hidden="true" />
+          <div className="modal-body success-card">
             <div className="success-emblem-stage">
               <div className="success-confetti" aria-hidden="true">
                 <span className="confetti-piece cp-1" />
@@ -42,7 +43,7 @@ export default function SuccessModalView({
                 <span className="confetti-piece cp-9" />
                 <span className="confetti-piece cp-10" />
               </div>
-              <div className="success-icon-wrap success-icon-celebrate">
+              <div className={`success-icon-wrap success-icon-celebrate${awaitingPayment ? ' is-awaiting' : ''}`}>
                 <svg className="success-check-svg" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
                   <path
                     className="success-check-path"
@@ -55,7 +56,13 @@ export default function SuccessModalView({
                 </svg>
               </div>
             </div>
-            <h2 className="success-title">{awaitingPayment ? 'Pesanan Menunggu Pembayaran' : 'Pesanan Berhasil Dikirim!'}</h2>
+
+            <span className="success-eyebrow">
+              {awaitingPayment ? 'Menunggu Pembayaran · Ogi Resto' : 'Pesanan Tercatat · Ogi Resto'}
+            </span>
+            <h2 className="success-title">
+              {awaitingPayment ? 'Pesanan Menunggu Pembayaran' : 'Pesanan Berhasil Dikirim!'}
+            </h2>
             <p className="success-desc">
               Terima kasih telah memesan makan siang di <strong>Ogi Resto</strong>.
               {awaitingPayment
@@ -67,7 +74,9 @@ export default function SuccessModalView({
               <div className="success-receipt-card">
                 <div className="receipt-row">
                   <span className="receipt-label">No. Transaksi</span>
-                  <span className="receipt-val">{lastSubmittedOrder.order_number || lastSubmittedOrder.id}</span>
+                  <span className="receipt-val receipt-val-mono">
+                    {lastSubmittedOrder.order_number || lastSubmittedOrder.id}
+                  </span>
                 </div>
                 <div className="receipt-row">
                   <span className="receipt-label">Nama Pemesan</span>
@@ -77,37 +86,27 @@ export default function SuccessModalView({
                   <span className="receipt-label">Metode Pembayaran</span>
                   <span className="receipt-val">
                     {isKasbon ? (
-                      <span
-                        style={{
-                          background: '#fef3c7',
-                          color: '#b45309',
-                          fontWeight: 800,
-                          padding: '3px 10px',
-                          borderRadius: 8,
-                          fontSize: 12.5
-                        }}
-                      >
-                        📝 Kasbon
+                      <span className="receipt-method-pill is-kasbon">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                          <path d="M3 10h18M7 15h4" />
+                        </svg>
+                        Kasbon
                       </span>
                     ) : (
-                      <span
-                        style={{
-                          background: '#dcfce7',
-                          color: '#15803d',
-                          fontWeight: 800,
-                          padding: '3px 10px',
-                          borderRadius: 8,
-                          fontSize: 12.5
-                        }}
-                      >
-                        💵 Cash / Transfer
+                      <span className="receipt-method-pill is-cash">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+                          <circle cx="12" cy="12" r="2.6" />
+                        </svg>
+                        Cash / Transfer
                       </span>
                     )}
                   </span>
                 </div>
                 <div className="receipt-row">
                   <span className="receipt-label">Jadwal Pesanan</span>
-                  <span className="receipt-val" style={{ color: 'var(--primary)', fontWeight: 800 }}>
+                  <span className="receipt-val receipt-val-accent">
                     {lastSubmittedOrder.orderDay || lastSubmittedOrder.order_day || 'Hari Ini'}
                   </span>
                 </div>
@@ -123,110 +122,73 @@ export default function SuccessModalView({
                 </div>
 
                 {notesText ? (
-                  <div className="receipt-row" style={{ background: '#f8fafc', padding: '6px 10px', borderRadius: 8, marginTop: 4 }}>
-                    <span className="receipt-label">📝 Catatan Khusus</span>
-                    <span className="receipt-val" style={{ fontStyle: 'italic', color: '#334155', fontWeight: 600 }}>
-                      &quot;{notesText}&quot;
-                    </span>
+                  <div className="receipt-note-box">
+                    <span className="receipt-label">Catatan Khusus</span>
+                    <span className="receipt-note-text">&quot;{notesText}&quot;</span>
                   </div>
                 ) : null}
 
-                <div className="receipt-divider"></div>
+                <div className="receipt-divider" />
 
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', marginBottom: 8 }}>
-                  Rincian Menu:
-                </div>
+                <div className="receipt-items-heading">Rincian Menu</div>
                 {Array.isArray(lastSubmittedOrder.items) &&
                   lastSubmittedOrder.items
                     .filter((it) => it && !it._meta)
                     .map((item, idx) => (
                       <div key={idx} className="receipt-item-row">
                         <span>
-                          {item.name} x{item.qty}
+                          {item.name} &times;{item.qty}
                         </span>
-                        <span>{formatRupiah(item.subtotal || item.price * item.qty)}</span>
+                        <span className="receipt-item-price">
+                          {formatRupiah(item.subtotal || item.price * item.qty)}
+                        </span>
                       </div>
                     ))}
 
-                <div className="receipt-divider"></div>
+                <div className="receipt-divider" />
 
-                <div className="receipt-row" style={{ fontSize: 15, fontWeight: 800 }}>
+                <div className="receipt-row receipt-total-row">
                   <span>Total Pembayaran</span>
-                  <span style={{ color: 'var(--primary)' }}>
+                  <span className="receipt-total-amount">
                     {formatRupiah(lastSubmittedOrder.totalPrice || lastSubmittedOrder.total_price)}
                   </span>
                 </div>
               </div>
             )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20 }}>
-              {/* JIKA CASH: TAMPILKAN TOMBOL PAY / BUKA REKENING */}
+            <div className="success-actions-stack">
+              {/* JIKA CASH: TAMPILKAN TOMBOL BUKA REKENING */}
               {lastSubmittedOrder && !isKasbon && (
                 <button
                   type="button"
+                  className="success-btn-primary"
                   onClick={() => setShowBankAccountModal(true)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 10,
-                    background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                    color: '#ffffff',
-                    border: 'none',
-                    fontWeight: 800,
-                    fontSize: 14.5,
-                    padding: '13px 20px',
-                    borderRadius: 'var(--radius-pill)',
-                    boxShadow: '0 6px 18px rgba(2, 132, 199, 0.35)',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    width: '100%'
-                  }}
                 >
-                  <span style={{ fontSize: 18 }}>💳</span>
+                  <span className="success-btn-sheen" aria-hidden="true" />
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+                    <path d="M2.5 10h19M6.5 15h4" />
+                  </svg>
                   <span>Lihat No. Rek</span>
                 </button>
               )}
 
               {/* JIKA KASBON: TAMPILKAN INFO KASBON */}
               {lastSubmittedOrder && isKasbon && (
-                <div
-                  style={{
-                    background: '#fffbeb',
-                    border: '1px solid #fef3c7',
-                    padding: '10px 14px',
-                    borderRadius: 12,
-                    fontSize: 12.5,
-                    color: '#92400e',
-                    textAlign: 'center',
-                    fontWeight: 600
-                  }}
-                >
-                  📝 Pesanan ini dicatat sebagai <strong>Kasbon</strong> dan akan direkap pada laporan bulanan.
+                <div className="success-kasbon-note">
+                  Pesanan ini dicatat sebagai <strong>Kasbon</strong> dan akan direkap pada laporan bulanan.
                 </div>
               )}
 
               <button
                 type="button"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: '#f1f5f9',
-                  color: '#475569',
-                  border: '1.5px solid #cbd5e1',
-                  borderRadius: 'var(--radius-pill)',
-                  padding: '13px 20px',
-                  fontWeight: 700,
-                  fontSize: 14,
-                  marginTop: 2,
-                  width: '100%',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-                onClick={() => {setShowBankAccountModal(false);onClose();}}
+                className="success-btn-secondary"
+                onClick={() => { setShowBankAccountModal(false); onClose(); }}
               >
-                {awaitingPayment ? 'Selesai — Lanjutkan Pembayaran' : 'Selesai & Pesan Lagi'}
+                <span>{awaitingPayment ? 'Selesai — Lanjutkan Pembayaran' : 'Selesai & Pesan Lagi'}</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14m-6-6 6 6-6 6" />
+                </svg>
               </button>
             </div>
           </div>
@@ -236,107 +198,66 @@ export default function SuccessModalView({
       {/* POPUP MODAL REKENING PEMBAYARAN */}
       {showBankAccountModal && (
         <div
-          className="modal-overlay"
-          style={{ zIndex: 1200, background: 'rgba(15, 23, 42, 0.75)', backdropFilter: 'blur(6px)' }}
+          className="modal-overlay success-bank-overlay"
           onClick={() => setShowBankAccountModal(false)}
         >
           <div
-            className="modal-sheet"
-            style={{
-              maxWidth: 420,
-              borderRadius: 24,
-              padding: 0,
-              maxHeight: '92vh',
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden'
-            }}
+            className="modal-sheet success-bank-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="success-bank-heading"
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              style={{
-                background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                color: '#ffffff',
-                padding: '14px 18px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexShrink: 0
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: 22 }}>📱</span>
+            <header className="success-bank-header">
+              <div className="success-bank-pattern" aria-hidden="true" />
+              <div className="success-bank-title-group">
+                <span className="success-bank-icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 18h18M12 3 3 8h18l-9-5Z" />
+                  </svg>
+                </span>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>Rekening Pembayaran</h3>
-                  <p style={{ margin: '1px 0 0 0', fontSize: 11, opacity: 0.9 }}>Ogi Resto Catering</p>
+                  <h3 id="success-bank-heading">Rekening Pembayaran</h3>
+                  <p>Ogi Resto Catering</p>
                 </div>
               </div>
               <button
                 type="button"
+                className="success-bank-close"
                 onClick={() => setShowBankAccountModal(false)}
-                style={{
-                  background: 'rgba(255,255,255,0.2)',
-                  border: 'none',
-                  color: '#ffffff',
-                  width: 32,
-                  height: 32,
-                  borderRadius: '50%',
-                  cursor: 'pointer',
-                  fontSize: 15,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
+                aria-label="Tutup rekening pembayaran"
               >
-                ✕
+                &times;
               </button>
-            </div>
+            </header>
 
-            <div
-              style={{
-                padding: '14px 18px 20px',
-                textAlign: 'center',
-                overflowY: 'auto',
-                flex: 1,
-                WebkitOverflowScrolling: 'touch'
-              }}
-            >
-              <div style={{ marginBottom: 10 }}>
-                <div style={{ fontSize: 11.5, color: '#64748b', fontWeight: 600 }}>Total Pembayaran</div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: '#e11d48', marginTop: 1 }}>
+            <div className="success-bank-body">
+              <div className="success-bank-summary">
+                <span className="success-bank-summary-label">Total Pembayaran</span>
+                <strong className="success-bank-summary-total">
                   {formatRupiah(lastSubmittedOrder?.totalPrice || lastSubmittedOrder?.total_price || 0)}
-                </div>
-                <div style={{ fontSize: 10.5, color: '#94a3b8', marginTop: 1, fontFamily: 'monospace' }}>
+                </strong>
+                <span className="success-bank-summary-ref">
                   No: {lastSubmittedOrder?.order_number || lastSubmittedOrder?.id}
-                </div>
+                </span>
               </div>
 
               <BankAccountDetails />
 
-              <p style={{ fontSize: 11.5, color: '#475569', lineHeight: 1.45, marginTop: 10, marginBottom: 12 }}>
+              <p className="success-bank-note">
                 Transfer ke rekening BCA di atas melalui aplikasi perbankan Anda. Pastikan nama penerima sesuai sebelum mengirim pembayaran.
               </p>
 
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button
-                  type="button"
-                  onClick={() => setShowBankAccountModal(false)}
-                  style={{
-                    flex: 1,
-                    background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '11px 14px',
-                    borderRadius: 'var(--radius-pill)',
-                    fontWeight: 700,
-                    fontSize: 13,
-                    cursor: 'pointer',
-                    boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)'
-                  }}
-                >
-                  ✓ Selesai
-                </button>
-              </div>
+              <button
+                type="button"
+                className="success-btn-primary"
+                onClick={() => setShowBankAccountModal(false)}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m5 12 4.5 4.5L19 7" />
+                </svg>
+                <span>Selesai</span>
+              </button>
             </div>
           </div>
         </div>

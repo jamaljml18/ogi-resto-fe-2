@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { formatRupiah } from '../models/initialData';
 import MenuCategoryIcon from './MenuCategoryIcon';
+import HeritageUiIcon from './HeritageUiIcon';
 
 export default function MenuCatalogView({
   categories,
@@ -153,7 +154,9 @@ export default function MenuCatalogView({
         {/* Empty State */}
         {filteredMenus.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-icon">🍽️</div>
+            <div className="empty-icon" aria-hidden="true">
+              <HeritageUiIcon name="cloche" size={38} />
+            </div>
             <h3 className="empty-title">Tidak Ada Menu Ditemukan</h3>
             <p className="empty-desc">
               {searchQuery

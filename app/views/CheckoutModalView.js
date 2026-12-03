@@ -3,6 +3,7 @@
 import React from 'react';
 import { formatRupiah, PRESET_COMPANIES, PRESET_DIVISIONS, PRESET_LOCATIONS } from '../models/initialData';
 import MenuCategoryIcon from './MenuCategoryIcon';
+import HeritageUiIcon from './HeritageUiIcon';
 
 export default function CheckoutModalView({
   isOpen,
@@ -37,7 +38,9 @@ export default function CheckoutModalView({
       <div className="modal-sheet checkout-modal-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header checkout-modal-header">
           <div className="checkout-header-group">
-            <span className="checkout-header-icon" aria-hidden="true">🍽️</span>
+            <span className="checkout-header-icon" aria-hidden="true">
+              <HeritageUiIcon name="cloche" size={21} onDark />
+            </span>
             <div>
               <span className="checkout-header-eyebrow">Ogi Resto &middot; Pengantaran {activeSelectedDay}</span>
               <h2 className="modal-title checkout-modal-title">Konfirmasi Pesanan</h2>
@@ -54,13 +57,19 @@ export default function CheckoutModalView({
           {/* Review Pesanan */}
           <div className="review-box checkout-review-box">
             <div className="checkout-review-head">
-              <span className="checkout-review-mode">
-                {orderMode === 'today'
-                  ? '⚡ Pesan Hari Ini · '
-                  : orderMode === 'tomorrow'
-                  ? '📅 Pre-Order Besok · '
-                  : '🗓️ Pre-Order · '}
-                <strong>{activeSelectedDay}</strong>
+              <span className="checkout-review-mode heritage-label-with-icon">
+                <HeritageUiIcon
+                  name={orderMode === 'today' ? 'today' : orderMode === 'tomorrow' ? 'tomorrow' : 'calendar'}
+                  size={15}
+                />
+                <span>
+                  {orderMode === 'today'
+                    ? 'Pesan Hari Ini · '
+                    : orderMode === 'tomorrow'
+                    ? 'Pre-Order Besok · '
+                    : 'Pre-Order · '}
+                  <strong>{activeSelectedDay}</strong>
+                </span>
               </span>
               <span className="checkout-review-date">{activeDateLabel}</span>
             </div>
@@ -170,7 +179,10 @@ export default function CheckoutModalView({
             {/* 5. Catatan / Request Khusus */}
             <div className="form-group">
               <label className="form-label checkout-label-row">
-                <span>📝 Catatan / Request Khusus</span>
+                <span className="heritage-label-with-icon">
+                  <HeritageUiIcon name="note" size={15} />
+                  <span>Catatan / Request Khusus</span>
+                </span>
                 <span className="checkout-optional">(Opsional)</span>
               </label>
               <input
@@ -185,7 +197,10 @@ export default function CheckoutModalView({
             {/* 6. Metode Pembayaran: Cash / Kasbon */}
             <div className="form-group checkout-payment-group">
               <label className="form-label checkout-label-row">
-                <span>💳 Metode Pembayaran <span className="req">*</span></span>
+                <span className="heritage-label-with-icon">
+                  <HeritageUiIcon name="wallet" size={15} />
+                  <span>Metode Pembayaran <span className="req">*</span></span>
+                </span>
                 <span className={`checkout-payment-pill ${isCash ? 'is-cash' : 'is-kasbon'}`}>
                   {isCash ? '✓ Cash / Transfer' : '✓ Dicatat Kasbon'}
                 </span>
@@ -197,7 +212,9 @@ export default function CheckoutModalView({
                   className={`checkout-payment-opt ${isCash ? 'is-active is-cash' : ''}`}
                   onClick={() => setFormData({ ...formData, paymentMethod: 'Cash' })}
                 >
-                  <span className="checkout-payment-emoji" aria-hidden="true">💵</span>
+                  <span className="checkout-payment-emoji" aria-hidden="true">
+                    <HeritageUiIcon name="cash" size={22} />
+                  </span>
                   <div className="checkout-payment-copy">
                     <strong>Cash / Transfer</strong>
                     <small>Bayar Sekarang</small>
@@ -209,7 +226,9 @@ export default function CheckoutModalView({
                   className={`checkout-payment-opt ${!isCash ? 'is-active is-kasbon' : ''}`}
                   onClick={() => setFormData({ ...formData, paymentMethod: 'Kasbon' })}
                 >
-                  <span className="checkout-payment-emoji" aria-hidden="true">📝</span>
+                  <span className="checkout-payment-emoji" aria-hidden="true">
+                    <HeritageUiIcon name="kasbon" size={22} />
+                  </span>
                   <div className="checkout-payment-copy">
                     <strong>Kasbon</strong>
                     <small>Bayar Nanti</small>
@@ -218,12 +237,18 @@ export default function CheckoutModalView({
               </div>
 
               {!isCash ? (
-                <div className="checkout-payment-hint is-kasbon">
-                  ℹ️ Pesanan ini akan dicatat ke tagihan kasbon bulanan karyawan Anda.
+                <div className="checkout-payment-hint is-kasbon heritage-hint-with-icon">
+                  <span className="heritage-hint-icon" aria-hidden="true">
+                    <HeritageUiIcon name="info" size={16} />
+                  </span>
+                  <span>Pesanan ini akan dicatat ke tagihan kasbon bulanan karyawan Anda.</span>
                 </div>
               ) : (
-                <div className="checkout-payment-hint is-cash">
-                  💡 Setelah mengirim pesanan, detail Nomor Rekening &amp; konfirmasi grup WhatsApp akan ditampilkan otomatis.
+                <div className="checkout-payment-hint is-cash heritage-hint-with-icon">
+                  <span className="heritage-hint-icon" aria-hidden="true">
+                    <HeritageUiIcon name="tip" size={16} />
+                  </span>
+                  <span>Setelah mengirim pesanan, detail Nomor Rekening &amp; konfirmasi grup WhatsApp akan ditampilkan otomatis.</span>
                 </div>
               )}
             </div>

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import BankAccountDetails from './BankAccountDetails';
 import OgiLogo from './OgiLogo';
+import HeritageUiIcon from './HeritageUiIcon';
 import { WHATSAPP_GROUP_URL } from '../models/whatsappConfig';
 
 export default function HeaderView({ searchQuery, setSearchQuery }) {
@@ -76,14 +77,19 @@ export default function HeaderView({ searchQuery, setSearchQuery }) {
               aria-haspopup="dialog"
               aria-expanded={showBankAccount}
             >
-              <span aria-hidden="true">🏦</span> Lihat No. Rek
+              <span className="heritage-inline-icon" aria-hidden="true">
+                <HeritageUiIcon name="bank" size={16} />
+              </span>
+              <span>Lihat No. Rek</span>
             </button>
           </div>
         </div>
 
         <div className="filter-bar">
           <div className="search-input-wrap">
-          <span className="search-icon">🔍</span>
+          <span className="search-icon" aria-hidden="true">
+            <HeritageUiIcon name="search" size={17} />
+          </span>
           <input
             type="text"
             className="search-input"
@@ -126,7 +132,9 @@ export default function HeaderView({ searchQuery, setSearchQuery }) {
           >
             <div className="bank-preview-header">
               <div className="bank-preview-title-group">
-                <span className="bank-preview-icon" aria-hidden="true">🏦</span>
+                <span className="bank-preview-icon" aria-hidden="true">
+                  <HeritageUiIcon name="bank" size={20} onDark />
+                </span>
                 <div>
                   <span className="bank-preview-eyebrow">Transfer Bank Resmi</span>
                   <strong>Rekening Pembayaran</strong>

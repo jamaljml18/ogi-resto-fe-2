@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { formatRupiah } from '../models/initialData';
 import MenuCategoryIcon from './MenuCategoryIcon';
+import HeritageUiIcon from './HeritageUiIcon';
 
 export default function CartFloatingBarView({
   cartSummary,
@@ -158,7 +159,9 @@ export default function CartFloatingBarView({
             }}
           >
             <span>Lanjut Pesan</span>
-            <span className="checkout-btn-arrow" aria-hidden="true">➔</span>
+            <span className="checkout-btn-arrow" aria-hidden="true">
+              <HeritageUiIcon name="arrow-right" size={15} />
+            </span>
           </button>
         </div>
       </div>

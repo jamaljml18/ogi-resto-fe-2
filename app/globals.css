@@ -10511,3 +10511,765 @@ body {
     line-height: 1.2 !important;
   }
 }
+
+
+/* ==========================================================================
+   HERITAGE THEME & ANIMATION HARMONIZATION: SUCCESS & PENDING PAYMENT MODALS
+   Replaces all legacy cold blue/slate styles with Artisanal Burgundy & Gold
+   ========================================================================== */
+.success-modal-overlay {
+  background: rgba(34, 18, 22, 0.62);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.success-modal-sheet {
+  position: relative;
+  max-width: 490px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fffdf9;
+  border: 1px solid #dccab0;
+  box-shadow: 0 28px 64px rgba(40, 18, 22, 0.28);
+  animation: ogi-success-sheet-in 380ms var(--ease-out-expo) both;
+}
+
+.success-modal-ribbon {
+  height: 3.5px;
+  width: 100%;
+  flex-shrink: 0;
+  background: var(--gold-foil);
+  background-size: 220% 100%;
+  animation: ogi-gold-shimmer 7s linear infinite;
+}
+
+.success-modal-sheet .success-card {
+  padding: 28px 22px 24px;
+  text-align: center;
+}
+
+.success-modal-sheet .success-emblem-stage {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 16px;
+}
+
+.success-icon-celebrate.is-awaiting {
+  background: linear-gradient(145deg, #8f2d44 0%, #631b2c 100%) !important;
+  border-color: rgba(242, 212, 152, 0.65) !important;
+  box-shadow:
+    0 12px 26px rgba(122, 34, 55, 0.28),
+    0 0 0 8px rgba(181, 144, 88, 0.14) !important;
+}
+
+.success-eyebrow {
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin: 0 auto 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8f6b3c;
+  animation: ogi-success-rise 420ms var(--ease-out-expo) 90ms both;
+}
+
+.success-modal-sheet .success-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 23px;
+  line-height: 1.25;
+  color: #261a17;
+  animation: ogi-success-rise 420ms var(--ease-out-expo) 140ms both;
+}
+
+.success-modal-sheet .success-desc {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #635347;
+  animation: ogi-success-rise 420ms var(--ease-out-expo) 190ms both;
+}
+
+.success-modal-sheet .success-desc strong {
+  color: #3a2621;
+}
+
+/* Warm parchment receipt ticket */
+.success-modal-sheet .success-receipt-card {
+  background: #fbf6ee;
+  border: 1px solid #e3d3bc;
+  border-radius: 16px;
+  padding: 16px 16px 15px;
+  text-align: left;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  animation: ogi-success-rise 460ms var(--ease-out-expo) 230ms both;
+}
+
+.success-modal-sheet .receipt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+}
+
+.success-modal-sheet .receipt-label {
+  color: #776455;
+  font-weight: 500;
+}
+
+.success-modal-sheet .receipt-val {
+  color: #291d1a;
+  font-weight: 600;
+  text-align: right;
+}
+
+.receipt-val-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+}
+
+.receipt-val-accent {
+  color: var(--primary) !important;
+  font-weight: 700 !important;
+}
+
+.receipt-method-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.receipt-method-pill.is-cash {
+  background: #eaf5ee;
+  border: 1px solid #b9dec8;
+  color: #1f6b53;
+}
+
+.receipt-method-pill.is-kasbon {
+  background: #fbf1df;
+  border: 1px solid #e3c898;
+  color: #8a5e1f;
+}
+
+.receipt-note-box {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f5ecde;
+  border: 1px solid #e5d5bd;
+  font-size: 12px;
+}
+
+.receipt-note-text {
+  font-style: italic;
+  color: #3f2f28;
+  font-weight: 600;
+  text-align: right;
+}
+
+.success-modal-sheet .receipt-divider {
+  border-top: 1px dashed #dcc9ad;
+  margin: 12px 0;
+}
+
+.receipt-items-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #826b57;
+  margin-bottom: 8px;
+}
+
+.success-modal-sheet .receipt-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #382a25;
+  margin-bottom: 5px;
+}
+
+.receipt-item-price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #4f3d34;
+}
+
+.receipt-total-row {
+  margin-bottom: 0 !important;
+  font-size: 14.5px !important;
+  font-weight: 700;
+  color: #241815;
+}
+
+.receipt-total-amount {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+
+/* Harmonized Heritage Action Buttons */
+.success-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  animation: ogi-success-rise 460ms var(--ease-out-expo) 290ms both;
+}
+
+.success-btn-primary {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 198, 138, 0.45);
+  background: linear-gradient(135deg, #98324a 0%, #7c2439 58%, #631a2b 100%);
+  color: #fffaf3;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px rgba(111, 30, 50, 0.28),
+    inset 0 1px 1px rgba(255, 244, 222, 0.25);
+  transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease, filter 0.2s ease;
+}
+
+.success-btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 28px rgba(111, 30, 50, 0.34);
+}
+
+.success-btn-primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.success-btn-sheen {
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 64%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 242, 214, 0.24) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  animation: wi-cta-sheen 4s ease-in-out 0.8s infinite;
+  pointer-events: none;
+}
+
+.success-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.5px solid #d7c3a6;
+  background: #f8f1e6;
+  color: #3d2c24;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.success-btn-secondary svg {
+  transition: transform 0.22s var(--ease-spring);
+}
+
+.success-btn-secondary:hover {
+  background: #f2e6d5;
+  border-color: #bfa074;
+  color: var(--primary);
+}
+
+.success-btn-secondary:hover svg {
+  transform: translateX(3px);
+}
+
+.success-kasbon-note {
+  background: #fbf3e3;
+  border: 1px solid #e5cca0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #7c541d;
+  text-align: center;
+}
+
+/* Nested Rekening Pembayaran Modal inside SuccessModalView */
+.success-bank-overlay {
+  z-index: 1200;
+  background: rgba(34, 18, 22, 0.72);
+  backdrop-filter: blur(7px);
+}
+
+.success-bank-sheet {
+  max-width: 420px;
+  border-radius: 22px;
+  padding: 0;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fffdf9;
+  border: 1px solid #dccab0;
+  box-shadow: 0 26px 64px rgba(34, 14, 19, 0.36);
+  animation: ogi-success-sheet-in 320ms var(--ease-out-expo) both;
+}
+
+.success-bank-header {
+  position: relative;
+  overflow: hidden;
+  background: var(--hero-gradient);
+  border-bottom: 2px solid rgba(232, 199, 138, 0.45);
+  color: #fffaf3;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.success-bank-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23f2d59b' stroke-width='0.85'%3E%3Ccircle cx='22' cy='22' r='10'/%3E%3Ccircle cx='0' cy='22' r='10'/%3E%3Ccircle cx='44' cy='22' r='10'/%3E%3Ccircle cx='22' cy='0' r='10'/%3E%3Ccircle cx='22' cy='44' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 44px 44px;
+}
+
+.success-bank-title-group {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.success-bank-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 248, 236, 0.14);
+  border: 1px solid rgba(242, 212, 152, 0.42);
+  color: #f8dfa9;
+}
+
+.success-bank-title-group h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: #fffdf8;
+}
+
+.success-bank-title-group p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: rgba(255, 240, 214, 0.82);
+}
+
+.success-bank-close {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 212, 152, 0.34);
+  background: rgba(255, 248, 236, 0.14);
+  color: #fff5e6;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.24s var(--ease-spring), background-color 0.2s ease;
+}
+
+.success-bank-close:hover {
+  background: rgba(255, 248, 236, 0.24);
+  transform: rotate(90deg);
+}
+
+.success-bank-body {
+  padding: 16px 18px 20px;
+  text-align: center;
+  overflow-y: auto;
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
+}
+
+.success-bank-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.success-bank-summary-label {
+  font-size: 11.5px;
+  color: #776455;
+  font-weight: 600;
+}
+
+.success-bank-summary-total {
+  font-family: var(--font-sans);
+  font-size: 23px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+
+.success-bank-summary-ref {
+  font-size: 10.5px;
+  color: #8c7a69;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.success-bank-note {
+  font-size: 11.5px;
+  color: #635347;
+  line-height: 1.55;
+  margin: 12px 0 14px;
+}
+
+/* Harmonize PendingPaymentModal bank box & focus ring (removes legacy ice-blue) */
+.pending-payment-header {
+  background: var(--hero-gradient);
+  border-bottom: 2px solid rgba(232, 199, 138, 0.42);
+  color: #fffaf3;
+}
+
+.pending-payment-icon {
+  background: rgba(255, 248, 236, 0.14);
+  border-color: rgba(242, 212, 152, 0.42);
+  color: #f8dfa9;
+}
+
+.pending-payment-eyebrow {
+  color: #f0d39a;
+}
+
+.pending-payment-heading h2 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: #fffdf8;
+}
+
+.pending-payment-header > p {
+  color: rgba(255, 244, 228, 0.86);
+}
+
+.pending-payment-dialog .bank-account-details {
+  border-color: #e2cfa9;
+  background: linear-gradient(140deg, #fbf5ea 0%, #fffdf9 100%);
+}
+
+.pending-payment-dialog .bank-account-bank {
+  color: var(--primary);
+}
+
+.pending-payment-dialog .bank-account-label,
+.pending-payment-dialog .bank-account-holder {
+  color: #6e5b4b;
+}
+
+.pending-payment-dialog .bank-account-number {
+  color: #261916;
+}
+
+.pending-payment-dialog .bank-account-copy {
+  background: #ffffff;
+  border-color: #d6be9a;
+  color: var(--primary);
+}
+
+.pending-payment-dialog .bank-account-copy:hover:not(:disabled) {
+  background: #f8efe1;
+  border-color: var(--primary);
+}
+
+.pending-payment-dialog .whatsapp-open-group {
+  border-color: rgba(183, 222, 199, 0.45);
+  background: linear-gradient(135deg, #24745b 0%, #1b5c47 100%);
+  box-shadow: 0 8px 18px rgba(36, 116, 91, 0.24);
+}
+
+.pending-payment-dialog .whatsapp-open-group:hover {
+  background: linear-gradient(135deg, #288065 0%, #1e654e 100%);
+}
+
+.pending-payment-status-dot {
+  animation: ogi-live-pulse 2.2s ease-out infinite;
+}
+
+.pending-payment-retry:focus-visible {
+  outline: 3px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+@keyframes ogi-success-sheet-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ogi-success-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-modal-sheet,
+  .success-modal-ribbon,
+  .success-eyebrow,
+  .success-modal-sheet .success-title,
+  .success-modal-sheet .success-desc,
+  .success-modal-sheet .success-receipt-card,
+  .success-actions-stack,
+  .success-btn-sheen,
+  .success-bank-sheet,
+  .pending-payment-status-dot {
+    animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   FLOATING BOTANICAL LEAVES BREEZE (2.0s ACROSS MONITOR ON BOOK OPEN)
+   Decoupled 3-axis GPU physics: continuous X wind sweep + harmonic Y buoyancy
+   + 3D aerodynamic flutter; auto-unmounted after 2.05s
+   ========================================================================== */
+.book-leaf-breeze-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.book-breeze-leaf {
+  position: absolute;
+  top: var(--leaf-top, 30%);
+  left: 0;
+  width: var(--leaf-size, 34px);
+  height: auto;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation:
+    ogi-wind-sweep var(--leaf-duration, 1400ms) cubic-bezier(0.18, 0.52, 0.34, 1) var(--leaf-delay, 0ms) forwards,
+    ogi-wind-fade var(--leaf-duration, 1400ms) linear var(--leaf-delay, 0ms) forwards;
+}
+
+.book-breeze-float {
+  display: block;
+  perspective: 260px;
+  will-change: transform;
+  animation: ogi-leaf-buoyancy var(--leaf-float-duration, 700ms) ease-in-out var(--leaf-delay, 0ms) infinite alternate;
+}
+
+.book-breeze-leaf-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 6px rgba(58, 32, 14, 0.14));
+  transform-origin: 48% 52%;
+  will-change: transform;
+  animation: ogi-leaf-tumble var(--leaf-tumble-duration, 1050ms) ease-in-out var(--leaf-delay, 0ms) infinite alternate;
+}
+
+@keyframes ogi-wind-sweep {
+  0% {
+    transform: translate3d(106vw, 0, 0) scale(0.88);
+  }
+  100% {
+    transform: translate3d(-14vw, var(--leaf-drift-y, 12vh), 0) scale(0.94);
+  }
+}
+
+@keyframes ogi-wind-fade {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: var(--leaf-alpha, 0.88);
+  }
+  82% {
+    opacity: var(--leaf-alpha, 0.88);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ogi-leaf-buoyancy {
+  0% {
+    transform: translate3d(0, var(--leaf-wave-amp, -24px), 0);
+  }
+  100% {
+    transform: translate3d(0, var(--leaf-wave-dip, 20px), 0);
+  }
+}
+
+@keyframes ogi-leaf-tumble {
+  0% {
+    transform: rotateZ(var(--leaf-rot-start, -16deg)) rotateX(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: rotateZ(var(--leaf-rot-mid, 24deg)) rotateX(var(--leaf-tilt-x, 36deg)) rotateY(var(--leaf-tilt-y, -28deg));
+  }
+  100% {
+    transform: rotateZ(var(--leaf-rot-end, -30deg)) rotateX(calc(var(--leaf-tilt-x, 36deg) * -0.45)) rotateY(calc(var(--leaf-tilt-y, -28deg) * 0.6));
+  }
+}
+
+@media (max-width: 640px) {
+  .book-breeze-leaf {
+    width: calc(var(--leaf-size, 34px) * 0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-leaf-breeze-layer {
+    display: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   HERITAGE UI SVG ICON ALIGNMENT & MEDALLION POLISH
+   (Karbohidrat, Sayur, Lauk & Alat Makan remain unchanged in MenuCategoryIcon)
+   ========================================================================== */
+.heritage-inline-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.heritage-label-with-icon,
+.order-day-banner-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.heritage-hint-with-icon {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.heritage-hint-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.search-input-wrap .search-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 0;
+}
+
+.order-mode-icon {
+  border: 1px solid #eadcc6;
+}
+
+.order-mode-btn.active .order-mode-icon {
+  border-color: rgba(242, 212, 152, 0.45);
+}
+
+.empty-state .empty-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8f1e6;
+  border: 1px solid #e2d1b8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.checkout-payment-emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #fbf6ee;
+  border: 1px solid #e5d6be;
+  flex-shrink: 0;
+}
+
+.checkout-payment-opt.is-active.is-cash .checkout-payment-emoji {
+  background: #eaf5ee;
+  border-color: #b7dec7;
+}
+
+.checkout-payment-opt.is-active.is-kasbon .checkout-payment-emoji {
+  background: #fbf1df;
+  border-color: #e3c693;
+}
+
+.checkout-btn-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

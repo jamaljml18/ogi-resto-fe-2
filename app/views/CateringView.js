@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import TabletopBackdrop from './TabletopBackdrop';
+import FloatingLeavesOverlay from './FloatingLeavesOverlay';
 import HeaderView from './HeaderView';
 import CulinaryHeroView from './CulinaryHeroView';
 import WelcomeIntro from './WelcomeIntro';
@@ -16,11 +17,22 @@ import AdminModalView from './AdminModalView';
 
 export default function CateringView({presenter, showWelcome = true}) {
   const [paperTurn, setPaperTurn] = useState('idle');
+  const [leavesBreeze, setLeavesBreeze] = useState(false);
   const [arrived, setArrived] = useState(false);
-  const startWelcomeLeave = useCallback(() => setPaperTurn('ready'), []);
+  const paperReadyRef = useRef(false);
+  const startWelcomeLeave = useCallback(() => {
+    paperReadyRef.current = true;
+    setPaperTurn('ready');
+  }, []);
   const finishWelcome = useCallback(() => {
     setArrived(true);
-    setPaperTurn(current => (current === 'ready' ? 'turning' : 'idle'));
+    if (paperReadyRef.current) {
+      paperReadyRef.current = false;
+      setPaperTurn('turning');
+      setLeavesBreeze(true);
+    } else {
+      setPaperTurn('idle');
+    }
   }, []);
   const finishPaperTurn = useCallback(() => setPaperTurn('idle'), []);
   useEffect(() => {
@@ -28,10 +40,16 @@ export default function CateringView({presenter, showWelcome = true}) {
     const timer = setTimeout(() => setPaperTurn('idle'), 850);
     return () => clearTimeout(timer);
   }, [paperTurn]);
+  useEffect(() => {
+    if (!leavesBreeze) return;
+    const timer = setTimeout(() => setLeavesBreeze(false), 2050);
+    return () => clearTimeout(timer);
+  }, [leavesBreeze]);
   const hasCart = presenter.cartSummary?.totalItems > 0;
   return (
     <div className="dining-table-surface">
       <TabletopBackdrop />
+      <FloatingLeavesOverlay active={showWelcome && leavesBreeze} />
       <div className={'menu-book-stage' + (showWelcome && arrived ? ' customer-arrived-book' : '')}>
       {/* Wide-screen hardcover menu book physical craft accents (decorative only) */}
       <div className="menu-book-craft" aria-hidden="true">
