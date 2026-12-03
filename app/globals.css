@@ -10434,3 +10434,80 @@ body {
       7px 11px 20px rgba(34, 16, 7, 0.26) !important;
   }
 }
+
+
+/* ==========================================================================
+   ADMIN SCHEDULE CONTROLS CARD — CLEAN, BALANCED MOBILE LAYOUT (<= 640px)
+   ========================================================================== */
+@media (max-width: 640px) {
+  .admin-workspace-area .schedule-controls-card {
+    padding: 14px !important;
+    gap: 12px !important;
+    border-radius: 15px;
+    overflow: hidden;
+  }
+
+  .admin-workspace-area .schedule-controls-top {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-workspace-area .schedule-controls-top .schedule-search-wrap {
+    flex: 0 0 auto !important;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .admin-workspace-area .schedule-controls-top .schedule-search-input {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+
+  .admin-workspace-area .schedule-bulk-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .admin-workspace-area .bulk-btn {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 11.5px;
+    line-height: 1.25;
+    text-align: center;
+    justify-content: center;
+    white-space: normal;
+  }
+
+  .admin-workspace-area .schedule-controls-card .schedule-cat-pills {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    gap: 7px !important;
+    padding: 12px 0 0 0 !important;
+    border-top: 1px dashed #e2d1ba;
+  }
+
+  .admin-workspace-area .schedule-controls-card .cat-filter-btn {
+    height: auto !important;
+    min-height: 35px;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+  }
+}
