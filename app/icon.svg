@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="ogi-bg" x1="8" y1="6" x2="92" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9e344d" />
+      <stop offset="52%" stop-color="#7a2237" />
+      <stop offset="100%" stop-color="#4d1322" />
+    </linearGradient>
+    <linearGradient id="ogi-gold" x1="18" y1="16" x2="84" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff2d2" />
+      <stop offset="48%" stop-color="#e5be78" />
+      <stop offset="100%" stop-color="#b4833d" />
+    </linearGradient>
+    <linearGradient id="ogi-dome" x1="28" y1="35" x2="72" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff5dc" />
+      <stop offset="45%" stop-color="#ecc682" />
+      <stop offset="100%" stop-color="#bd8b44" />
+    </linearGradient>
+    <radialGradient id="ogi-glow" cx="50" cy="52" r="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f6d89e" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#f6d89e" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="96" height="96" rx="24" fill="url(#ogi-bg)" />
+  <rect x="6.5" y="6.5" width="87" height="87" rx="19.5" stroke="url(#ogi-gold)" stroke-width="1.8" stroke-opacity="0.72" />
+  <circle cx="50" cy="52" r="32" fill="url(#ogi-glow)" />
+  <path d="M41.5 28.5C39 24 44 21 41.5 16.5" stroke="url(#ogi-gold)" stroke-width="2.6" stroke-linecap="round" opacity="0.9" />
+  <path d="M58.5 28.5C56 24 61 21 58.5 16.5" stroke="url(#ogi-gold)" stroke-width="2.6" stroke-linecap="round" opacity="0.9" />
+  <circle cx="50" cy="30.5" r="4.2" fill="url(#ogi-gold)" />
+  <path d="M24 62.5C24 45 35.5 35.5 50 35.5C64.5 35.5 76 45 76 62.5Z" fill="url(#ogi-dome)" />
+  <path d="M32.5 57C33.5 47 39.2 41.8 47 40.2" stroke="#fffdf7" stroke-width="2.6" stroke-linecap="round" opacity="0.68" />
+  <path d="M24.5 60.5H75.5" stroke="#66192c" stroke-width="2" opacity="0.42" />
+  <path d="M18 67.5H82" stroke="url(#ogi-gold)" stroke-width="4.4" stroke-linecap="round" />
+  <path d="M33 74.5C40 77.5 60 77.5 67 74.5" stroke="url(#ogi-gold)" stroke-width="2.4" stroke-linecap="round" opacity="0.88" />
+  <path d="M50 80.5L53 83.5L50 86.5L47 83.5Z" fill="url(#ogi-gold)" opacity="0.85" />
+</svg>

@@ -1,0 +1,22 @@
+{
+  "name": "frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "node scripts/serve-static.mjs",
+    "lint": "eslint",
+    "test": "node --test tests/schedulePresenter.test.mjs tests/models.test.mjs tests/customerPresenter.test.mjs tests/kasbonPresenter.test.mjs tests/paymentHistoryPresenter.test.mjs tests/waitingPresenters.test.mjs tests/orderEditing.test.mjs tests/deployment.test.mjs",
+    "preview": "node scripts/serve-static.mjs"
+  },
+  "dependencies": {
+    "next": "^16.5.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "eslint": "^9",
+    "eslint-config-next": "^16.5.0"
+  }
+}
