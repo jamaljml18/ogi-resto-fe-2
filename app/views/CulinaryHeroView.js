@@ -54,7 +54,12 @@ export default function CulinaryHeroView({ activeSelectedDay, totalMenusCount })
             </span>
             {totalMenusCount > 0 && (
               <span className="culinary-badge culinary-badge-gold">
-                <span aria-hidden="true">🍽️</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 15h16" />
+                  <path d="M5.5 15a6.5 6.5 0 0 1 13 0" />
+                  <path d="M12 6.5V8.5" />
+                  <path d="M3 18.5h18" />
+                </svg>
                 {totalMenusCount} Menu Aktif
               </span>
             )}

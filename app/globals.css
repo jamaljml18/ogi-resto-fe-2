@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 :root {
   --primary: #872c42;
   --primary-hover: #6f2336;
@@ -3999,7 +3999,8 @@ body {
    ========================================================================== */
 
 :root {
-  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --gold-foil: linear-gradient(90deg, #9f7942 0%, #e4c587 35%, #b59058 65%, #efd59d 100%);
   --hero-gradient: linear-gradient(132deg, #4b1726 0%, #7d253b 50%, #5a1c2d 100%);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -9057,4 +9058,951 @@ body {
   color: #3f121f;
   border: 2px solid #591828;
   box-shadow: 0 4px 10px rgba(32, 9, 15, 0.4);
+}
+
+
+/* ==========================================================================
+   CALM EDITORIAL TYPOGRAPHY (2-FONT HARMONY: LORA + PLUS JAKARTA SANS)
+   ========================================================================== */
+body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+
+/* Soften display serif weights so headings feel airy, refined & restful */
+.brand-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 21.5px;
+  letter-spacing: -0.015em;
+  color: #2c1e1b;
+}
+
+.culinary-hero-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.24;
+}
+
+.culinary-hero-title em {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.012em;
+  color: #2b1e1a;
+}
+
+.welcome-intro-copy h1 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.welcome-intro-tagline {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: -0.005em;
+}
+
+.welcome-intro-wordmark {
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+/* Calm, scannable UI labels & tabular numeric figures (eliminates 3rd font clash) */
+.menu-name {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  color: #2b211e;
+}
+
+.menu-price,
+.cart-total-price,
+.cart-tray-item-price,
+.checkout-total-value,
+.pending-payment-total > strong,
+.admin-workspace-area .stat-val,
+.kasbon-settlement-val,
+.order-amount {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+.order-mode-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.category-pill,
+.btn-add-initial,
+.btn-checkout-pill,
+.btn-primary,
+.btn-whatsapp-header,
+.btn-bank-header {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+
+.admin-brand-text h2,
+.admin-workspace-area h3,
+.admin-panel-heading,
+.admin-login-title,
+.modal-title,
+.success-title,
+.order-editor-header h2,
+.checkout-header-title,
+.bank-preview-header h2 {
+  font-family: var(--font-serif);
+  font-weight: 600 !important;
+  letter-spacing: -0.014em;
+}
+
+/* ==========================================================================
+   WIDE-SCREEN HARDCOVER MENU BOOK FOLIO PRESENTATION
+   ========================================================================== */
+@media (min-width: 768px) {
+  body {
+    background:
+      radial-gradient(ellipse 74% 52% at 50% 18%, rgba(255, 250, 240, 0.56) 0%, transparent 68%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, transparent 52%, rgba(74, 48, 30, 0.14) 100%),
+      repeating-linear-gradient(
+        90deg,
+        rgba(128, 96, 62, 0.022) 0px,
+        rgba(128, 96, 62, 0.022) 1px,
+        transparent 1px,
+        transparent 6px
+      ),
+      linear-gradient(160deg, #e7dac7 0%, #ddd0bb 50%, #d3c2a8 100%);
+    background-attachment: fixed;
+    padding: 18px 20px 34px;
+  }
+
+  .app-wrapper {
+    max-width: 920px;
+    min-height: calc(100vh - 52px);
+    background:
+      linear-gradient(
+        90deg,
+        #f4ece0 0%,
+        #fcf8f0 2.2%,
+        #fffdf9 8%,
+        #fffdf9 95%,
+        #f9f3e8 100%
+      );
+    border: 1px solid #d4c0a3;
+    border-radius: 6px 14px 14px 6px;
+    box-shadow:
+      inset 14px 0 22px -14px rgba(84, 52, 28, 0.14),
+      inset -2px 0 6px rgba(154, 122, 82, 0.08),
+      0 18px 46px rgba(58, 35, 22, 0.16);
+  }
+
+  .top-header {
+    border-top-left-radius: 5px;
+    border-top-right-radius: 13px;
+  }
+}
+
+@media (min-width: 1024px) {
+  body {
+    padding: 30px 44px 52px;
+  }
+
+  /* Physical bound hardcover menu book + stacked cotton paper leaves */
+  .app-wrapper {
+    max-width: 940px;
+    min-height: calc(100vh - 82px);
+    z-index: 1;
+    border: 1px solid #d1bba0;
+    border-radius: 5px 14px 14px 5px;
+    box-shadow:
+      /* Subtle inner book-gutter spine fold on the left */
+      inset 18px 0 26px -16px rgba(74, 42, 24, 0.2),
+      inset 1px 0 0 rgba(255, 255, 255, 0.72),
+      inset -3px 0 8px rgba(145, 110, 72, 0.1),
+      /* Layered cotton paper pages peeking on right & bottom */
+      4px 4px 0 -1px #f7efe2,
+      4px 4px 0 0 #d4bfa2,
+      8px 8px 0 -1px #efe4d2,
+      8px 8px 0 0 #c9b292,
+      /* Soft contact shadow against the hardcover binding */
+      10px 12px 18px rgba(45, 22, 16, 0.16);
+  }
+
+  /* Deep Burgundy Hardcover Menu Cover resting on the warm tabletop */
+  .app-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: -11px -16px -16px -18px;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 10px 20px 20px 10px;
+    background:
+      linear-gradient(
+        90deg,
+        #3a0e1b 0%,
+        #5a192b 16px,
+        #6d2034 22px,
+        #541627 100%
+      );
+    border: 1px solid rgba(226, 190, 128, 0.32);
+    box-shadow:
+      inset 0 0 0 2px rgba(235, 202, 142, 0.18),
+      inset 14px 0 18px -10px rgba(0, 0, 0, 0.42),
+      0 30px 68px rgba(46, 26, 15, 0.3),
+      0 10px 26px rgba(46, 26, 15, 0.18);
+  }
+
+  /* Whisper-thin antique-gold inner page hairline on the cotton sheet */
+  .app-wrapper::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    pointer-events: none;
+    border: 1px solid rgba(181, 144, 88, 0.16);
+    border-radius: 3px 10px 10px 3px;
+    z-index: 2;
+  }
+
+  /* Tactile folio-opening entrance right after WelcomeIntro closes */
+  .app-wrapper.customer-arrived {
+    transform-origin: left center;
+    animation: ogi-book-open 720ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes ogi-book-open {
+  0% {
+    opacity: 0;
+    transform: perspective(1800px) rotateY(-4.5deg) translateY(12px) scale(0.986);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    padding: 0;
+  }
+
+  .app-wrapper::before,
+  .app-wrapper::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-wrapper.customer-arrived {
+    animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   HEIRLOOM MENU BOOK CRAFT DETAILS (BRASS CORNERS, SPINE RIBS, SILK RIBBON)
+   ========================================================================== */
+.menu-book-craft {
+  display: none;
+}
+
+/* Serene printed menu-page footer colophon */
+.menu-book-colophon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 20px 26px;
+  color: #8a7359;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.app-wrapper.has-floating-cart .menu-book-colophon {
+  padding-bottom: 108px;
+}
+
+.app-wrapper.has-floating-cart .main-content {
+  padding-bottom: 24px;
+}
+
+.colophon-rule {
+  width: 36px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #cbb28a, transparent);
+}
+
+.colophon-diamond {
+  width: 4px;
+  height: 4px;
+  background: #b99256;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  /* Rich warm artisan dining table weave + soft candlelit spotlight */
+  body {
+    background:
+      radial-gradient(ellipse 66% 52% at 50% 16%, rgba(255, 250, 240, 0.62) 0%, transparent 66%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, transparent 48%, rgba(62, 38, 22, 0.2) 100%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(118, 86, 54, 0.018) 0px,
+        rgba(118, 86, 54, 0.018) 1px,
+        transparent 1px,
+        transparent 7px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(118, 86, 54, 0.022) 0px,
+        rgba(118, 86, 54, 0.022) 1px,
+        transparent 1px,
+        transparent 7px
+      ),
+      linear-gradient(155deg, #e5d7c1 0%, #d8c7ad 48%, #cbb698 100%);
+    background-attachment: fixed;
+    padding: 36px 52px 58px;
+  }
+
+  /* Deeper stitched leather binding cover with subtle gold blind-tooling */
+  .app-wrapper::before {
+    inset: -13px -18px -18px -22px;
+    border-radius: 11px 21px 21px 11px;
+    background:
+      /* Subtle leather grain sheen */
+      radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 225, 178, 0.09), transparent 65%),
+      linear-gradient(
+        90deg,
+        #310b16 0%,
+        #4a1222 10px,
+        #661d31 18px,
+        #4e1424 24px,
+        #5e192b 100%
+      );
+    border: 1px solid rgba(232, 198, 138, 0.36);
+    box-shadow:
+      inset 0 0 0 2px rgba(238, 206, 148, 0.2),
+      inset 0 0 0 5px rgba(48, 12, 22, 0.45),
+      inset 18px 0 22px -12px rgba(0, 0, 0, 0.48),
+      0 34px 76px rgba(42, 23, 13, 0.34),
+      0 12px 28px rgba(42, 23, 13, 0.2);
+  }
+
+  .menu-book-craft {
+    display: block;
+    position: absolute;
+    inset: -13px -18px -18px -22px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Raised leather spine ribs (bands) along left binding edge */
+  .book-spine-ribs {
+    position: absolute;
+    left: 2px;
+    top: 72px;
+    bottom: 72px;
+    width: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .book-spine-ribs > span {
+    display: block;
+    width: 14px;
+    height: 7px;
+    border-radius: 2px;
+    background: linear-gradient(
+      180deg,
+      rgba(242, 211, 152, 0.42) 0%,
+      rgba(128, 42, 63, 0.55) 45%,
+      rgba(28, 6, 12, 0.65) 100%
+    );
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  /* 4 Brushed-Brass Hardcover Corner Protectors with micro rivet pin */
+  .book-brass-corner {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-style: solid;
+    border-color: #d8b26e;
+    border-width: 0;
+    filter: drop-shadow(0 2px 4px rgba(30, 12, 16, 0.36));
+  }
+
+  .book-brass-corner::after {
+    content: '';
+    position: absolute;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff5dc 0%, #c6964c 70%, #865d24 100%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
+  .book-brass-tl {
+    top: -1px;
+    left: -1px;
+    border-top-width: 3.5px;
+    border-left-width: 3.5px;
+    border-top-left-radius: 12px;
+  }
+  .book-brass-tl::after { top: 5px; left: 5px; }
+
+  .book-brass-tr {
+    top: -1px;
+    right: -1px;
+    border-top-width: 3.5px;
+    border-right-width: 3.5px;
+    border-top-right-radius: 21px;
+  }
+  .book-brass-tr::after { top: 6px; right: 6px; }
+
+  .book-brass-bl {
+    bottom: -1px;
+    left: -1px;
+    border-bottom-width: 3.5px;
+    border-left-width: 3.5px;
+    border-bottom-left-radius: 12px;
+  }
+  .book-brass-bl::after { bottom: 5px; left: 5px; }
+
+  .book-brass-br {
+    bottom: -1px;
+    right: -1px;
+    border-bottom-width: 3.5px;
+    border-right-width: 3.5px;
+    border-bottom-right-radius: 21px;
+  }
+  .book-brass-br::after { bottom: 6px; right: 6px; }
+
+  /* Subtle Silk Burgundy & Gold Bookmark Ribbon hanging from the bottom page edge */
+  .book-ribbon-mark {
+    position: absolute;
+    bottom: -24px;
+    right: 76px;
+    width: 20px;
+    height: 36px;
+    background:
+      linear-gradient(
+        90deg,
+        #6a1c30 0%,
+        #9c334d 32%,
+        #b6435e 52%,
+        #7f233a 80%,
+        #541323 100%
+      );
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    box-shadow:
+      inset 2px 0 0 rgba(242, 212, 152, 0.45),
+      inset -2px 0 0 rgba(242, 212, 152, 0.45);
+    filter: drop-shadow(0 8px 10px rgba(46, 16, 24, 0.32));
+    transform-origin: top center;
+    animation: ogi-ribbon-settle 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes ogi-ribbon-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) rotate(-3deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1px) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-ribbon-mark {
+    animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   FIX BOOK STAGE STACKING + GENEROUS CULINARY HERO BREATHING ROOM
+   ========================================================================== */
+.menu-book-stage {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Remove pseudo hardcover from .app-wrapper itself so cream paper is never covered */
+.app-wrapper::before {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  .menu-book-stage {
+    max-width: 920px;
+  }
+
+  .app-wrapper {
+    width: 100%;
+    max-width: none;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .menu-book-stage {
+    max-width: 940px;
+    isolation: isolate;
+  }
+
+  /* Hardcover burgundy leather cover sits cleanly BEHIND the cream .app-wrapper sheet */
+  .menu-book-stage::before {
+    content: '';
+    position: absolute;
+    inset: -14px -18px -18px -22px;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 11px 21px 21px 11px;
+    background:
+      radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 225, 178, 0.09), transparent 65%),
+      linear-gradient(
+        90deg,
+        #310b16 0%,
+        #4a1222 10px,
+        #661d31 18px,
+        #4e1424 24px,
+        #5e192b 100%
+      );
+    border: 1px solid rgba(232, 198, 138, 0.36);
+    box-shadow:
+      inset 0 0 0 2px rgba(238, 206, 148, 0.2),
+      inset 0 0 0 5px rgba(48, 12, 22, 0.45),
+      inset 18px 0 22px -12px rgba(0, 0, 0, 0.48),
+      0 34px 76px rgba(42, 23, 13, 0.34),
+      0 12px 28px rgba(42, 23, 13, 0.2);
+  }
+
+  .menu-book-craft {
+    z-index: 1;
+  }
+
+  .app-wrapper {
+    z-index: 2;
+  }
+
+  .app-wrapper.customer-arrived {
+    animation: none;
+  }
+
+  .menu-book-stage.customer-arrived-book {
+    transform-origin: left center;
+    animation: ogi-book-open 720ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+/* Generous, uncramped breathing room for the Culinary Hero Banner */
+.culinary-hero {
+  margin: 22px 24px 12px;
+  border-radius: 20px;
+}
+
+.culinary-hero-inner {
+  grid-template-columns: minmax(0, 1fr) 168px;
+  gap: 28px;
+  padding: 30px 34px;
+}
+
+.culinary-hero-eyebrow {
+  margin: 0 0 12px;
+  gap: 8px 10px;
+}
+
+.culinary-hero-title {
+  margin: 0 0 12px;
+  line-height: 1.28;
+}
+
+.culinary-hero-desc {
+  margin: 0 0 18px;
+  line-height: 1.65;
+}
+
+.culinary-hero-badges {
+  gap: 10px;
+}
+
+.culinary-badge {
+  padding: 6px 13px;
+  gap: 7px;
+}
+
+@media (max-width: 640px) {
+  .culinary-hero {
+    margin: 14px 14px 8px;
+    border-radius: 18px;
+  }
+
+  .culinary-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 20px 18px;
+  }
+
+  .culinary-hero-eyebrow {
+    margin-bottom: 9px;
+  }
+
+  .culinary-hero-title {
+    margin-bottom: 9px;
+    line-height: 1.26;
+  }
+
+  .culinary-hero-desc {
+    margin-bottom: 14px;
+  }
+
+  .culinary-hero-badges {
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-book-stage.customer-arrived-book {
+    animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   ALL-DEVICE LIGHTWEIGHT MENU BOOK FOLIO (LAPTOP, TABLET, & MOBILE HP)
+   Zero background-attachment:fixed, zero filter:drop-shadow, crisp 60fps GPU
+   ========================================================================== */
+body {
+  background:
+    radial-gradient(ellipse 75% 48% at 50% 12%, rgba(255, 250, 240, 0.54) 0%, transparent 66%),
+    linear-gradient(155deg, #e5d7c1 0%, #d9c8ae 52%, #ccb89b 100%) !important;
+  background-attachment: scroll !important;
+  overflow-x: clip;
+  padding: 13px 12px 24px 14px;
+}
+
+.menu-book-stage {
+  position: relative;
+  width: 100%;
+  max-width: 940px;
+  margin: 0 auto;
+  isolation: isolate;
+}
+
+/* Burgundy leather hardcover visible across HP, Tablet, & Laptop */
+.menu-book-stage::before {
+  content: '';
+  display: block !important;
+  position: absolute;
+  inset: -6px -7px -8px -9px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 9px 15px 15px 9px;
+  background: linear-gradient(90deg, #340c18 0%, #561728 9px, #681e32 14px, #551627 100%);
+  border: 1px solid rgba(232, 198, 138, 0.36);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(238, 206, 148, 0.2),
+    0 12px 26px rgba(42, 23, 13, 0.26);
+}
+
+/* Lightweight brass corners, spine ribs, & bottom bookmark ribbon on ALL screens */
+.menu-book-craft {
+  display: block !important;
+  position: absolute;
+  inset: -6px -7px -8px -9px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.book-spine-ribs {
+  position: absolute;
+  left: 1px;
+  top: 44px;
+  bottom: 44px;
+  width: 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.book-spine-ribs > span {
+  display: block;
+  width: 7px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: linear-gradient(180deg, rgba(242, 211, 152, 0.44) 0%, rgba(118, 36, 56, 0.55) 50%, rgba(28, 6, 12, 0.6) 100%);
+  box-shadow: none;
+}
+
+/* Brushed-brass corner protectors (no expensive filter: drop-shadow) */
+.book-brass-corner {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border-style: solid;
+  border-color: #dab470;
+  border-width: 0;
+  filter: none !important;
+}
+
+.book-brass-corner::after {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #f5dfb0;
+  box-shadow: none;
+}
+
+.book-brass-tl { top: -1px; left: -1px; border-top-width: 2.5px; border-left-width: 2.5px; border-top-left-radius: 9px; }
+.book-brass-tl::after { top: 3px; left: 3px; }
+
+.book-brass-tr { top: -1px; right: -1px; border-top-width: 2.5px; border-right-width: 2.5px; border-top-right-radius: 15px; }
+.book-brass-tr::after { top: 4px; right: 4px; }
+
+.book-brass-bl { bottom: -1px; left: -1px; border-bottom-width: 2.5px; border-left-width: 2.5px; border-bottom-left-radius: 9px; }
+.book-brass-bl::after { bottom: 3px; left: 3px; }
+
+.book-brass-br { bottom: -1px; right: -1px; border-bottom-width: 2.5px; border-right-width: 2.5px; border-bottom-right-radius: 15px; }
+.book-brass-br::after { bottom: 4px; right: 4px; }
+
+/* Lightweight bottom silk bookmark ribbon (no filter: drop-shadow) */
+.book-ribbon-mark {
+  position: absolute;
+  bottom: -15px;
+  right: 34px;
+  width: 14px;
+  height: 22px;
+  background: linear-gradient(90deg, #6a1c30 0%, #9c334d 42%, #7c2238 82%, #521322 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  box-shadow:
+    inset 1.5px 0 0 rgba(242, 212, 152, 0.45),
+    inset -1.5px 0 0 rgba(242, 212, 152, 0.45);
+  filter: none !important;
+  animation: ogi-ribbon-settle 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Cotton-paper page sheet on top of the hardcover */
+.app-wrapper {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: none;
+  min-height: calc(100vh - 37px);
+  background: linear-gradient(90deg, #f4ece0 0%, #fcf8f0 2.5%, #fffdf9 10%, #fffdf9 95%, #f9f3e8 100%);
+  border: 1px solid #d4c0a3;
+  border-radius: 4px 11px 11px 4px;
+  box-shadow:
+    inset 10px 0 16px -12px rgba(74, 42, 24, 0.16),
+    3px 3px 0 -1px #f6eee0,
+    3px 3px 0 0 #d3bea1;
+}
+
+.app-wrapper::after {
+  display: none;
+}
+
+.top-header {
+  border-top-left-radius: 3px;
+  border-top-right-radius: 10px;
+}
+
+/* Mobile-friendly lightweight page-reveal arrival */
+.menu-book-stage.customer-arrived-book {
+  transform-origin: left center;
+  animation: ogi-book-open-lite 540ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes ogi-book-open-lite {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tablet scale (641px – 1023px) */
+@media (min-width: 641px) {
+  body {
+    padding: 20px 24px 36px 26px;
+  }
+
+  .menu-book-stage::before,
+  .menu-book-craft {
+    inset: -10px -12px -13px -14px;
+    border-radius: 10px 18px 18px 10px;
+  }
+
+  .menu-book-stage::before {
+    background: linear-gradient(90deg, #320b17 0%, #521526 12px, #681e32 18px, #561627 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(238, 206, 148, 0.2),
+      0 18px 36px rgba(42, 23, 13, 0.28);
+  }
+
+  .book-spine-ribs {
+    left: 2px;
+    top: 60px;
+    bottom: 60px;
+    width: 10px;
+  }
+
+  .book-spine-ribs > span {
+    width: 10px;
+    height: 6px;
+  }
+
+  .book-brass-corner {
+    width: 22px;
+    height: 22px;
+  }
+  .book-brass-tl { border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 10px; }
+  .book-brass-tr { border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 18px; }
+  .book-brass-bl { border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 10px; }
+  .book-brass-br { border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 18px; }
+  .book-brass-corner::after { width: 4px; height: 4px; }
+  .book-brass-tl::after { top: 4px; left: 4px; }
+  .book-brass-tr::after { top: 5px; right: 5px; }
+  .book-brass-bl::after { bottom: 4px; left: 4px; }
+  .book-brass-br::after { bottom: 5px; right: 5px; }
+
+  .book-ribbon-mark {
+    bottom: -19px;
+    right: 54px;
+    width: 17px;
+    height: 28px;
+  }
+
+  .app-wrapper {
+    min-height: calc(100vh - 56px);
+    border-radius: 5px 13px 13px 5px;
+    box-shadow:
+      inset 14px 0 20px -14px rgba(74, 42, 24, 0.18),
+      3px 3px 0 -1px #f7efe2,
+      3px 3px 0 0 #d4bfa2,
+      6px 6px 0 -1px #efe4d2,
+      6px 6px 0 0 #cab496;
+  }
+
+  .top-header {
+    border-top-left-radius: 4px;
+    border-top-right-radius: 12px;
+  }
+}
+
+/* Laptop & Desktop scale (>= 1024px) */
+@media (min-width: 1024px) {
+  body {
+    padding: 32px 46px 54px;
+  }
+
+  .menu-book-stage::before,
+  .menu-book-craft {
+    inset: -13px -17px -17px -20px;
+    border-radius: 11px 21px 21px 11px;
+  }
+
+  .menu-book-stage::before {
+    background: linear-gradient(90deg, #310b16 0%, #4d1323 11px, #661d31 18px, #581728 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(238, 206, 148, 0.22),
+      inset 0 0 0 4.5px rgba(48, 12, 22, 0.4),
+      0 24px 48px rgba(42, 23, 13, 0.3),
+      0 8px 18px rgba(42, 23, 13, 0.18);
+  }
+
+  .book-spine-ribs {
+    left: 2px;
+    top: 72px;
+    bottom: 72px;
+    width: 13px;
+  }
+
+  .book-spine-ribs > span {
+    width: 13px;
+    height: 7px;
+  }
+
+  .book-brass-corner {
+    width: 26px;
+    height: 26px;
+  }
+  .book-brass-tl { border-top-width: 3.5px; border-left-width: 3.5px; border-top-left-radius: 11px; }
+  .book-brass-tr { border-top-width: 3.5px; border-right-width: 3.5px; border-top-right-radius: 21px; }
+  .book-brass-bl { border-bottom-width: 3.5px; border-left-width: 3.5px; border-bottom-left-radius: 11px; }
+  .book-brass-br { border-bottom-width: 3.5px; border-right-width: 3.5px; border-bottom-right-radius: 21px; }
+  .book-brass-corner::after { width: 4.5px; height: 4.5px; }
+  .book-brass-tl::after { top: 5px; left: 5px; }
+  .book-brass-tr::after { top: 6px; right: 6px; }
+  .book-brass-bl::after { bottom: 5px; left: 5px; }
+  .book-brass-br::after { bottom: 6px; right: 6px; }
+
+  .book-ribbon-mark {
+    bottom: -23px;
+    right: 72px;
+    width: 19px;
+    height: 34px;
+  }
+
+  .app-wrapper {
+    min-height: calc(100vh - 86px);
+    border-radius: 5px 14px 14px 5px;
+    box-shadow:
+      inset 16px 0 22px -15px rgba(74, 42, 24, 0.18),
+      4px 4px 0 -1px #f7efe2,
+      4px 4px 0 0 #d4bfa2,
+      8px 8px 0 -1px #efe4d2,
+      8px 8px 0 0 #c9b292;
+  }
+
+  .app-wrapper::after {
+    display: block;
+  }
+
+  .menu-book-stage.customer-arrived-book {
+    animation: ogi-book-open 680ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-book-stage.customer-arrived-book,
+  .book-ribbon-mark {
+    animation: none !important;
+  }
 }

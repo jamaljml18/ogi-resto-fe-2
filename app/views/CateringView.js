@@ -18,7 +18,23 @@ export default function CateringView({presenter, showWelcome = true}) {
   const finishWelcome = useCallback(() => setArrived(true), []);
   const hasCart = presenter.cartSummary?.totalItems > 0;
   return (
-    <div className={'app-wrapper' + (showWelcome && arrived ? ' customer-arrived' : '') + (hasCart ? ' has-floating-cart' : '')}>
+    <div className={'menu-book-stage' + (showWelcome && arrived ? ' customer-arrived-book' : '')}>
+      {/* Wide-screen hardcover menu book physical craft accents (decorative only) */}
+      <div className="menu-book-craft" aria-hidden="true">
+        <span className="book-spine-ribs">
+          <span />
+          <span />
+          <span />
+          <span />
+        </span>
+        <span className="book-brass-corner book-brass-tl" />
+        <span className="book-brass-corner book-brass-tr" />
+        <span className="book-brass-corner book-brass-bl" />
+        <span className="book-brass-corner book-brass-br" />
+        <span className="book-ribbon-mark" />
+      </div>
+
+      <div className={'app-wrapper' + (showWelcome && arrived ? ' customer-arrived' : '') + (hasCart ? ' has-floating-cart' : '')}>
       {showWelcome && <WelcomeIntro onComplete={finishWelcome} />}
       {/* VIEW: HEADER BRAND & PENCARIAN (Tanpa Tombol Admin) */}
       <HeaderView
@@ -62,6 +78,15 @@ export default function CateringView({presenter, showWelcome = true}) {
         searchQuery={presenter.searchQuery}
         onResetSearch={() => presenter.setSearchQuery('')}
       />
+
+      {/* SERENE PRINTED MENU COLOPHON FOOTER */}
+      <footer className="menu-book-colophon" aria-label="Catatan akhir buku menu Ogi Resto">
+        <span className="colophon-rule" aria-hidden="true" />
+        <span className="colophon-diamond" aria-hidden="true" />
+        <span className="colophon-text">Ogi Resto &middot; Sajian Rumahan Segar Setiap Hari</span>
+        <span className="colophon-diamond" aria-hidden="true" />
+        <span className="colophon-rule" aria-hidden="true" />
+      </footer>
 
       {/* VIEW: BAR KERANJANG MELAYANG */}
       <CartFloatingBarView
@@ -122,6 +147,7 @@ export default function CateringView({presenter, showWelcome = true}) {
         onResetOrdersFilter={presenter.handleResetOrdersFilter} onExportCsv={presenter.handleExportCsv}
         onExportKasbonCsv={presenter.handleExportKasbonCsv} onToggleKasbonPayment={presenter.handleToggleKasbonPayment}
       />
+      </div>
     </div>
   );
 }
