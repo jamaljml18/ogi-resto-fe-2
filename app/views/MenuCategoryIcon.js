@@ -36,16 +36,40 @@ export default function MenuCategoryIcon({ category, size = 28, className = '' }
         </svg>
       );
 
-    // Lauk — ikan keemasan (1 ikon seragam untuk semua lauk)
+    // Lauk — piring hidangan lauk keemasan & garnish (1 ikon seragam untuk semua lauk)
     case 'Lauk':
       return (
         <svg className={className} width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <path d="M16.5 11.4c1.6-2.4 4.8-3 7.2-1.4-1.2 1-2.2 2-2.6 3" fill="#d47832" stroke="#8a3e16" strokeWidth="1.4" strokeLinejoin="round" />
-          <path d="M26.2 18.2 31.8 12.6v11.2l-5.6-5.6Z" fill="#d98238" stroke="#8a3e16" strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="M4.8 18.2c3.8-6 9.6-8 15-6.7 3.3.8 5.6 3.1 7 6.7-1.4 3.6-3.7 5.9-7 6.7-5.4 1.3-11.2-.7-15-6.7Z" fill="#e9a152" stroke="#8a3e16" strokeWidth="1.6" strokeLinejoin="round" />
-          <path d="M11 14c3.4-1.8 7.6-1.8 10.6-.2" stroke="#fde1ad" strokeWidth="1.4" strokeLinecap="round" />
-          <circle cx="10.4" cy="17" r="1.4" fill="#52240c" />
-          <path d="M15.6 14.3c1.5 2.4 1.5 5.4 0 7.8M19.8 14.6c1.3 2.2 1.3 5 0 7.2" stroke="#9e4d1b" strokeWidth="1.4" strokeLinecap="round" />
+          {/* Uap hangat halus */}
+          <path d="M14.5 9.6c-1-1.6 1-2.6 0-4.2" stroke="#c89f5d" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M21 8.8c-1-1.6 1-2.6 0-4.2" stroke="#b59058" strokeWidth="1.5" strokeLinecap="round" />
+          {/* Piring keramik oval hangat */}
+          <ellipse cx="18" cy="24.4" rx="13.2" ry="6.2" fill="#fffdf8" stroke="#b58c52" strokeWidth="1.6" />
+          <ellipse cx="18" cy="24.2" rx="9.4" ry="3.8" fill="#f7efe2" stroke="#dfd0b6" strokeWidth="1.1" />
+          <path d="M11.8 31.2h12.4" stroke="#8a5a2b" strokeWidth="1.8" strokeLinecap="round" strokeOpacity="0.65" />
+          {/* Daun kemangi / garnish segar di sisi kiri */}
+          <path
+            d="M12.2 21.8c-3.8-1-5.6-3.8-4.4-5.6 1.2-1.8 4.8-.6 6 2.8"
+            fill="#57aa77"
+            stroke="#236b47"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path d="M9.4 17.8 12.2 20.4" stroke="#1f5e3e" strokeWidth="1.1" strokeLinecap="round" />
+          {/* Potongan utama lauk keemasan berbumbu */}
+          <path
+            d="M10.5 22.4c-.4-4.2 3.2-7.8 8.3-7.8 4.4 0 7.7 2.8 7.5 6.4-.2 3.4-3.4 5.4-8.2 5.4-4.3 0-7.2-1.2-7.6-4Z"
+            fill="#e59a4a"
+            stroke="#8a3e16"
+            strokeWidth="1.55"
+            strokeLinejoin="round"
+          />
+          {/* Kilau & guratan bumbu panggang/goreng */}
+          <path d="M13.6 17.6c2.2-1.2 5.2-1.3 7.6-.2" stroke="#fde2b0" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M14.2 21.8c1.6-.9 3.6-1 5.4-.3M16.2 24.2c1.4-.5 3-.5 4.4 0" stroke="#9e4c1a" strokeWidth="1.25" strokeLinecap="round" />
+          {/* Sentuhan sambal merah di tepi piring */}
+          <circle cx="25.6" cy="22.8" r="2.7" fill="#c94038" stroke="#7d2222" strokeWidth="1.35" />
+          <circle cx="24.8" cy="22" r="0.7" fill="#f9b4ac" />
         </svg>
       );
 

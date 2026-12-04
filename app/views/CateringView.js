@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import TabletopBackdrop from './TabletopBackdrop';
 import FloatingLeavesOverlay from './FloatingLeavesOverlay';
+import OgiLogo from './OgiLogo';
 import HeaderView from './HeaderView';
 import CulinaryHeroView from './CulinaryHeroView';
 import WelcomeIntro from './WelcomeIntro';
@@ -34,10 +35,13 @@ export default function CateringView({presenter, showWelcome = true}) {
       setPaperTurn('idle');
     }
   }, []);
-  const finishPaperTurn = useCallback(() => setPaperTurn('idle'), []);
+  const finishPaperTurn = useCallback((event) => {
+    if (event && event.target !== event.currentTarget) return;
+    setPaperTurn('idle');
+  }, []);
   useEffect(() => {
     if (paperTurn !== 'turning') return;
-    const timer = setTimeout(() => setPaperTurn('idle'), 850);
+    const timer = setTimeout(() => setPaperTurn('idle'), 1180);
     return () => clearTimeout(timer);
   }, [paperTurn]);
   useEffect(() => {
@@ -53,6 +57,9 @@ export default function CateringView({presenter, showWelcome = true}) {
       <div className={'menu-book-stage' + (showWelcome && arrived ? ' customer-arrived-book' : '')}>
       {/* Wide-screen hardcover menu book physical craft accents (decorative only) */}
       <div className="menu-book-craft" aria-hidden="true">
+        <span className="book-leather-stitch" />
+        <span className="book-headband book-headband-top" />
+        <span className="book-headband book-headband-bottom" />
         <span className="book-spine-ribs">
           <span />
           <span />
@@ -70,11 +77,33 @@ export default function CateringView({presenter, showWelcome = true}) {
       {showWelcome && paperTurn !== 'idle' && (
         <div className={'book-paper-turn-stage' + (paperTurn === 'turning' ? ' is-turning' : '')} aria-hidden="true">
           <div className="book-turn-reveal-shade" />
-          <div className="book-paper-turn-leaf" onAnimationEnd={finishPaperTurn}>
-            <div className="book-paper-leaf-inner">
-              <span className="book-paper-leaf-eyebrow">Daftar Sajian Harian</span>
-              <span className="book-paper-leaf-title">Ogi Resto</span>
-              <span className="book-paper-leaf-rule" />
+          <div className="book-turn-spine-crease" />
+          {/* Delicate translucent vellum tissue sheet trailing behind the title flyleaf */}
+          <div className="book-paper-underleaf" onAnimationEnd={finishPaperTurn}>
+            <div className="book-underleaf-sheen" />
+          </div>
+          {/* Double-sided 140gsm cotton flyleaf with realistic curl highlight & backside */}
+          <div className="book-paper-turn-leaf">
+            <div className="book-leaf-face book-leaf-front">
+              <span className="book-leaf-gutter" />
+              <span className="book-leaf-edge-curl" />
+              <span className="book-leaf-light-sweep" />
+              <div className="book-paper-leaf-inner">
+                <span className="book-paper-leaf-crest">
+                  <OgiLogo />
+                </span>
+                <span className="book-paper-leaf-eyebrow">Daftar Sajian Harian</span>
+                <span className="book-paper-leaf-title">Ogi Resto</span>
+                <span className="book-paper-leaf-ornament">
+                  <span className="book-paper-leaf-rule" />
+                  <span className="book-paper-leaf-gem" />
+                  <span className="book-paper-leaf-rule" />
+                </span>
+                <span className="book-paper-leaf-sub">Kehangatan Rasa Rumahan · Dikurasi Istimewa</span>
+              </div>
+            </div>
+            <div className="book-leaf-face book-leaf-back">
+              <span className="book-leaf-back-shade" />
             </div>
           </div>
         </div>

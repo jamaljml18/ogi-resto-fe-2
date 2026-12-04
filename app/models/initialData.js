@@ -95,7 +95,7 @@ export const PRESET_DIVISIONS = [
 export const PRESET_LOCATIONS = ["Office", "Lantai 2 Gedung KD"];
 
 export function getMenuIcon(category) {
-  if (category === "Lauk") return "🐟";
+  if (category === "Lauk") return "🍛";
   if (category === "Karbohidrat") return "🍚";
   if (category === "Sayur") return "🥬";
   if (category === "Alat Makan") return "🥄";

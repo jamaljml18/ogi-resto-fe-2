@@ -35,8 +35,8 @@ export default function CulinaryHeroView({ activeSelectedDay, totalMenusCount })
             <span className="culinary-hero-brand-tag culinary-mobile-hide">Dapur Ogi Resto</span>
           </p>
           <h2 className="culinary-hero-title">
-            Kehangatan Masakan Warteg,{' '}
-            <span>Disajikan Istimewa.</span>
+            Kehangatan Rasa Rumahan,{' '}
+            <span>Dikurasi Secara Istimewa</span>
           </h2>
           <p className="culinary-hero-desc">
             Dimasak segar setiap pagi dengan bumbu rempah pilihan untuk{' '}

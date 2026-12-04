@@ -10031,93 +10031,261 @@ body {
   pointer-events: none;
   overflow: hidden;
   border-radius: inherit;
-  perspective: 1800px;
+  perspective: 2200px;
+  perspective-origin: 0% 42%;
 }
 
-/* Soft receding shadow cast by the turning paper leaf onto the menu page below */
+/* Soft receding shadow cast by the turning paper sheets onto the menu page below */
 .book-paper-turn-stage .book-turn-reveal-shade {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(48, 22, 18, 0.24) 0%,
-    rgba(48, 22, 18, 0.1) 42%,
-    transparent 82%
+    rgba(42, 18, 14, 0.3) 0%,
+    rgba(48, 22, 16, 0.16) 36%,
+    rgba(56, 28, 18, 0.06) 68%,
+    transparent 100%
   );
   transform-origin: left center;
-  opacity: 0.7;
+  opacity: 0.76;
 }
 
 .book-paper-turn-stage.is-turning .book-turn-reveal-shade {
   will-change: transform, opacity;
-  animation: ogi-paper-cast-shadow 680ms cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+  animation: ogi-paper-cast-shadow 1020ms cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
 }
 
-/* Single lightweight cotton flyleaf that turns open from right to left */
-.book-paper-turn-leaf {
+/* Dynamic spine gutter crease darkening as the sheets bend at the binding */
+.book-turn-spine-crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 28px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(42, 18, 14, 0.28) 0%,
+    rgba(56, 26, 18, 0.1) 52%,
+    transparent 100%
+  );
+  opacity: 0.45;
+}
+
+.book-paper-turn-stage.is-turning .book-turn-spine-crease {
+  animation: ogi-spine-crease-depth 1040ms ease-out forwards;
+}
+
+/* Delicate translucent vellum tissue under-sheet trailing behind the cotton flyleaf */
+.book-paper-underleaf {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: min(26vh, 210px);
+  z-index: 2;
   border-radius: inherit;
   background: linear-gradient(
     90deg,
-    #eae0ce 0%,
-    #f9f3e7 5%,
-    #fffdf8 78%,
-    #f1e5d2 100%
+    rgba(232, 220, 200, 0.68) 0%,
+    rgba(255, 252, 245, 0.66) 14%,
+    rgba(255, 253, 248, 0.56) 76%,
+    rgba(241, 228, 208, 0.64) 100%
   );
-  border-right: 1px solid rgba(181, 144, 88, 0.45);
-  box-shadow: 12px 0 28px rgba(48, 22, 18, 0.22);
+  border-right: 1px solid rgba(196, 162, 108, 0.42);
+  box-shadow: 10px 0 24px rgba(48, 22, 16, 0.14);
   transform-origin: left center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
-.book-paper-turn-leaf::before {
+.book-underleaf-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    102deg,
+    transparent 18%,
+    rgba(255, 253, 247, 0.55) 48%,
+    rgba(72, 42, 24, 0.1) 82%,
+    transparent 100%
+  );
+  opacity: 0;
+}
+
+.book-paper-turn-stage.is-turning .book-paper-underleaf {
+  will-change: transform, opacity;
+  animation: ogi-underleaf-flip 920ms cubic-bezier(0.36, 0.04, 0.22, 1) 135ms forwards;
+}
+
+.book-paper-turn-stage.is-turning .book-underleaf-sheen {
+  animation: ogi-paper-leaf-light 920ms cubic-bezier(0.36, 0.04, 0.22, 1) 135ms forwards;
+}
+
+/* Double-sided 140gsm cotton title flyleaf */
+.book-paper-turn-leaf {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.book-paper-turn-stage.is-turning .book-paper-turn-leaf {
+  will-change: transform, opacity;
+  animation: ogi-paper-leaf-flip 920ms cubic-bezier(0.36, 0.04, 0.22, 1) forwards;
+}
+
+.book-leaf-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book-leaf-front {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: min(22vh, 178px);
+  background:
+    radial-gradient(ellipse 68% 46% at 50% 28%, rgba(255, 253, 248, 0.72) 0%, transparent 72%),
+    linear-gradient(
+      90deg,
+      #e5d9c4 0%,
+      #f6efe2 4.5%,
+      #fffdf8 44%,
+      #fcf8ef 84%,
+      #efe2cd 100%
+    );
+  border-right: 1px solid rgba(181, 144, 88, 0.55);
+  box-shadow:
+    16px 0 34px rgba(46, 20, 16, 0.24),
+    4px 0 8px rgba(46, 20, 16, 0.12);
+}
+
+.book-leaf-front::before {
   content: '';
   position: absolute;
   inset: 14px;
-  border: 1px solid rgba(181, 144, 88, 0.34);
-  border-radius: 4px 10px 10px 4px;
+  border: 1px solid rgba(181, 144, 88, 0.42);
+  border-radius: 4px 12px 12px 4px;
   pointer-events: none;
 }
 
-/* Subtle fold lighting sweeping across the turning cotton leaf */
-.book-paper-turn-leaf::after {
+.book-leaf-front::after {
   content: '';
+  position: absolute;
+  inset: 20px;
+  border: 1px solid rgba(181, 144, 88, 0.18);
+  border-radius: 2px 8px 8px 2px;
+  pointer-events: none;
+}
+
+/* Soft vertical binding gutter pressed along the left edge of the flyleaf */
+.book-leaf-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 26px;
+  background: linear-gradient(
+    90deg,
+    rgba(56, 28, 20, 0.16) 0%,
+    rgba(90, 56, 32, 0.06) 44%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Subtle curled-paper highlight catching light along the outer lifting edge */
+.book-leaf-edge-curl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 34px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 253, 248, 0.65) 56%,
+    rgba(190, 154, 102, 0.28) 92%,
+    rgba(96, 58, 30, 0.22) 100%
+  );
+  pointer-events: none;
+}
+
+/* Travelling warm lamp reflection sweeping across the rotating paper face */
+.book-leaf-light-sweep {
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0;
   background: linear-gradient(
-    90deg,
-    rgba(52, 24, 20, 0.16) 0%,
-    transparent 24%,
-    rgba(255, 252, 245, 0.3) 64%,
-    rgba(72, 40, 24, 0.24) 100%
+    94deg,
+    rgba(46, 20, 16, 0.22) 0%,
+    rgba(46, 20, 16, 0.05) 20%,
+    rgba(255, 252, 242, 0.44) 54%,
+    rgba(116, 74, 38, 0.12) 82%,
+    rgba(52, 26, 18, 0.34) 100%
   );
 }
 
-.book-paper-turn-stage.is-turning .book-paper-turn-leaf {
-  will-change: transform, opacity;
-  animation: ogi-paper-leaf-flip 680ms cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+.book-paper-turn-stage.is-turning .book-leaf-light-sweep {
+  animation: ogi-paper-leaf-light 920ms cubic-bezier(0.36, 0.04, 0.22, 1) forwards;
 }
 
-.book-paper-turn-stage.is-turning .book-paper-turn-leaf::after {
-  animation: ogi-paper-leaf-light 680ms cubic-bezier(0.32, 0.04, 0.2, 1) forwards;
+/* Warm textured cotton reverse side revealed smoothly past 90deg */
+.book-leaf-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(
+    90deg,
+    #e5d7c1 0%,
+    #f6ede0 16%,
+    #f9f3e7 84%,
+    #e2d2b9 100%
+  );
+  border-left: 1px solid rgba(181, 144, 88, 0.45);
+  box-shadow: -12px 0 28px rgba(42, 18, 14, 0.2);
+}
+
+.book-leaf-back-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(48, 22, 16, 0.24) 0%,
+    transparent 34%,
+    rgba(255, 252, 246, 0.28) 72%,
+    rgba(48, 22, 16, 0.18) 100%
+  );
 }
 
 .book-paper-leaf-inner {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   text-align: center;
-  padding: 0 24px;
+  padding: 0 28px;
+}
+
+.book-paper-leaf-crest {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  box-shadow:
+    0 8px 20px rgba(111, 30, 50, 0.18),
+    0 0 0 4px rgba(181, 144, 88, 0.12);
 }
 
 .book-paper-leaf-eyebrow {
@@ -10133,15 +10301,39 @@ body {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 600;
-  font-size: clamp(28px, 4.5vw, 40px);
+  font-size: clamp(30px, 4.6vw, 42px);
+  line-height: 1.1;
   color: #7c2439;
   letter-spacing: -0.015em;
 }
 
+.book-paper-leaf-ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0;
+}
+
 .book-paper-leaf-rule {
-  width: 56px;
+  width: 42px;
   height: 1.5px;
   background: linear-gradient(90deg, transparent, #c29958, transparent);
+}
+
+.book-paper-leaf-gem {
+  width: 6px;
+  height: 6px;
+  border: 1.2px solid #c29958;
+  background: #fbf3e4;
+  transform: rotate(45deg);
+}
+
+.book-paper-leaf-sub {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #7b6654;
 }
 
 /* Keep book cover steady while inner paper turns */
@@ -10156,19 +10348,50 @@ body {
 @keyframes ogi-paper-leaf-flip {
   0% {
     opacity: 1;
-    transform: rotateY(0deg) translateZ(0);
+    transform: rotateY(0deg) skewY(0deg) translateZ(0);
   }
-  60% {
+  14% {
     opacity: 1;
-    transform: rotateY(-70deg) translateZ(0);
+    transform: rotateY(-12deg) skewY(-1.2deg) translateZ(4px);
   }
-  88% {
-    opacity: 0.68;
-    transform: rotateY(-96deg) translateZ(0);
+  48% {
+    opacity: 1;
+    transform: rotateY(-68deg) skewY(-1.8deg) translateZ(14px);
+  }
+  74% {
+    opacity: 0.96;
+    transform: rotateY(-116deg) skewY(-0.8deg) translateZ(8px);
+  }
+  91% {
+    opacity: 0.62;
+    transform: rotateY(-150deg) skewY(0deg) translateZ(2px);
   }
   100% {
     opacity: 0;
-    transform: rotateY(-106deg) translateZ(0);
+    transform: rotateY(-166deg) skewY(0deg) translateZ(0);
+  }
+}
+
+@keyframes ogi-underleaf-flip {
+  0% {
+    opacity: 0.92;
+    transform: rotateY(0deg) skewY(0deg);
+  }
+  20% {
+    opacity: 0.9;
+    transform: rotateY(-14deg) skewY(-1.4deg);
+  }
+  62% {
+    opacity: 0.72;
+    transform: rotateY(-76deg) skewY(-1.6deg);
+  }
+  88% {
+    opacity: 0.34;
+    transform: rotateY(-102deg) skewY(-0.4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotateY(-114deg) skewY(0deg);
   }
 }
 
@@ -10176,26 +10399,45 @@ body {
   0% {
     opacity: 0;
   }
-  45% {
-    opacity: 0.9;
+  38% {
+    opacity: 0.92;
+  }
+  72% {
+    opacity: 0.7;
   }
   100% {
-    opacity: 1;
+    opacity: 0.15;
   }
 }
 
 @keyframes ogi-paper-cast-shadow {
   0% {
-    opacity: 0.72;
+    opacity: 0.76;
     transform: scaleX(1);
   }
-  65% {
-    opacity: 0.3;
-    transform: scaleX(0.35);
+  38% {
+    opacity: 0.56;
+    transform: scaleX(0.68);
+  }
+  72% {
+    opacity: 0.24;
+    transform: scaleX(0.24);
   }
   100% {
     opacity: 0;
     transform: scaleX(0.02);
+  }
+}
+
+@keyframes ogi-spine-crease-depth {
+  0% {
+    opacity: 0.35;
+  }
+  42% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
@@ -11272,4 +11514,476 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+
+/* ==========================================================================
+   HEIRLOOM FINE-DINING MENU BOOK CRAFT UPGRADE (MOBILE, TABLET & DESKTOP)
+   Sculpted metallic brass corner plates, pebbled saddle-stitched burgundy
+   leather cover, 3D rounded spine with gold-banded cords, woven headbands,
+   multi-leaf stepped cotton page block & grounded flush-on-table contact
+   ========================================================================== */
+.menu-book-stage::before {
+  inset: -7px -8px -10px -12px;
+  border-radius: 9px 15px 15px 9px;
+  background:
+    /* Subtle micro-pebbled leather grain */
+    radial-gradient(rgba(255, 232, 198, 0.045) 1px, transparent 1px),
+    radial-gradient(rgba(20, 4, 8, 0.14) 1px, transparent 1px),
+    /* Warm top-left dining-lamp specular sheen across leather board */
+    linear-gradient(148deg, rgba(255, 224, 184, 0.1) 0%, transparent 42%, rgba(24, 4, 10, 0.18) 100%),
+    /* 3D rounded left leather spine cylinder + recessed hinge groove */
+    linear-gradient(
+      90deg,
+      #25060f 0%,
+      #4c1324 4px,
+      #6a1f34 7px,
+      #340a16 10px,
+      #631b30 13px,
+      #591729 58%,
+      #481120 100%
+    );
+  background-size: 6px 6px, 6px 6px, 100% 100%, 100% 100%;
+  background-position: 0 0, 3px 3px, 0 0, 0 0;
+  box-shadow:
+    inset 0 1px 0 rgba(248, 222, 174, 0.28),
+    inset 0 0 0 1.5px rgba(226, 188, 122, 0.22),
+    1.5px 2.5px 0 0 #26060f,
+    2px 3.5px 5px rgba(24, 11, 5, 0.48),
+    5px 7px 14px rgba(34, 16, 7, 0.22) !important;
+}
+
+.menu-book-craft {
+  inset: -7px -8px -10px -12px;
+  border-radius: 9px 15px 15px 9px;
+}
+
+/* Delicate blind-tooled saddle stitching running around the leather perimeter */
+.book-leather-stitch {
+  position: absolute;
+  inset: 4px 5px 5px 12px;
+  border: 1px dashed rgba(235, 198, 134, 0.26);
+  border-radius: 3px 10px 10px 3px;
+  pointer-events: none;
+}
+
+/* Woven bookbinder cloth headband & tailband tucked into the spine */
+.book-headband {
+  position: absolute;
+  left: 9px;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    #8d2d45 0px,
+    #8d2d45 2px,
+    #e5be75 2px,
+    #e5be75 4px
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 224, 0.45),
+    0 1px 2px rgba(24, 6, 10, 0.45);
+  pointer-events: none;
+}
+
+.book-headband-top {
+  top: 4px;
+}
+
+.book-headband-bottom {
+  bottom: 5px;
+}
+
+/* Raised leather bookbinder spine cords flanked by gold-foil fillets */
+.book-spine-ribs {
+  left: 1px;
+  top: 48px;
+  bottom: 48px;
+  width: 9px;
+  gap: 0;
+  justify-content: space-between;
+}
+
+.book-spine-ribs > span {
+  position: relative;
+  width: 9px;
+  height: 6px;
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    #e8c47e 0%,
+    #7e253c 22%,
+    #4c1222 54%,
+    #2f0813 82%,
+    #d6aa5c 100%
+  );
+  box-shadow:
+    0 2px 3px rgba(18, 4, 8, 0.55),
+    inset 1px 0 1px rgba(255, 232, 186, 0.35);
+}
+
+/* Sculpted metallic brushed-brass corner protectors with beveled gold sheen & dome rivet */
+.book-brass-corner {
+  width: 18px;
+  height: 18px;
+  border: 0 !important;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(24, 8, 6, 0.42));
+}
+
+.book-brass-corner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    #fbf0d2 0%,
+    #e2b96f 30%,
+    #b6853c 64%,
+    #7f561f 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 228, 0.45);
+}
+
+.book-brass-corner::after {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #fff8e4 0%, #d4a454 55%, #6e4816 100%);
+  box-shadow: 0 0.5px 1px rgba(32, 12, 6, 0.55);
+}
+
+.book-brass-tl { top: -1px; left: -1px; }
+.book-brass-tl::before {
+  border-top-left-radius: 9px;
+  clip-path: polygon(0 0, 100% 0, 100% 24%, 24% 100%, 0 100%);
+}
+.book-brass-tl::after { top: 4px; left: 4px; }
+
+.book-brass-tr { top: -1px; right: -1px; }
+.book-brass-tr::before {
+  border-top-right-radius: 15px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 76% 100%, 0 24%);
+}
+.book-brass-tr::after { top: 5px; right: 5px; }
+
+.book-brass-bl { bottom: -1px; left: -1px; }
+.book-brass-bl::before {
+  border-bottom-left-radius: 9px;
+  clip-path: polygon(0 0, 24% 0, 100% 76%, 100% 100%, 0 100%);
+}
+.book-brass-bl::after { bottom: 4px; left: 4px; }
+
+.book-brass-br { bottom: -1px; right: -1px; }
+.book-brass-br::before {
+  border-bottom-right-radius: 15px;
+  clip-path: polygon(76% 0, 100% 0, 100% 100%, 0 100%, 0 76%);
+}
+.book-brass-br::after { bottom: 5px; right: 5px; }
+
+/* Woven silk bookmark ribbon with gold selvage threads resting softly on the table */
+.book-ribbon-mark {
+  bottom: -17px;
+  right: 34px;
+  width: 15px;
+  height: 25px;
+  background:
+    linear-gradient(
+      90deg,
+      #591426 0%,
+      #8b2a42 18%,
+      #d8af67 21%,
+      #8e2c44 25%,
+      #a83955 50%,
+      #84253d 75%,
+      #d8af67 79%,
+      #772036 83%,
+      #4a101f 100%
+    );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  box-shadow: inset 0 3px 5px rgba(24, 5, 10, 0.42);
+}
+
+/* Tactile cotton-paper page sheet with inner binding gutter & stepped multi-leaf edge */
+.app-wrapper {
+  background:
+    /* Subtle left binding gutter shadow where paper curves into the spine */
+    linear-gradient(
+      90deg,
+      #e9dfd0 0%,
+      #f6efe4 1.8%,
+      #fffdf9 7%,
+      #fffdf9 95.5%,
+      #f7f0e4 100%
+    );
+  border: 1px solid #d5c1a4;
+  border-left-color: #bfa582;
+  border-radius: 3px 10px 10px 3px;
+  box-shadow:
+    inset 12px 0 16px -12px rgba(62, 32, 18, 0.2),
+    inset 1px 0 0 rgba(255, 253, 248, 0.7),
+    2px 2px 0 -0.5px #f7efe2,
+    2px 2px 0 0.5px #d4bea0,
+    4px 4px 0 -0.5px #ede0cc,
+    4px 4px 0 0.5px #c4ab8a;
+}
+
+/* Tablet scale (641px – 1023px) */
+@media (min-width: 641px) {
+  .menu-book-stage::before,
+  .menu-book-craft {
+    inset: -11px -14px -15px -18px;
+    border-radius: 10px 18px 18px 10px;
+  }
+
+  .menu-book-stage::before {
+    background:
+      radial-gradient(rgba(255, 232, 198, 0.045) 1px, transparent 1px),
+      radial-gradient(rgba(20, 4, 8, 0.14) 1px, transparent 1px),
+      linear-gradient(148deg, rgba(255, 224, 184, 0.11) 0%, transparent 44%, rgba(24, 4, 10, 0.2) 100%),
+      linear-gradient(
+        90deg,
+        #24060f 0%,
+        #4e1425 5px,
+        #6f2137 10px,
+        #330a16 14px,
+        #651c31 18px,
+        #5a172a 60%,
+        #471020 100%
+      );
+    background-size: 6px 6px, 6px 6px, 100% 100%, 100% 100%;
+    background-position: 0 0, 3px 3px, 0 0, 0 0;
+    box-shadow:
+      inset 0 1px 0 rgba(248, 222, 174, 0.3),
+      inset 0 0 0 2px rgba(226, 188, 122, 0.22),
+      inset 0 0 0 4px rgba(42, 10, 19, 0.42),
+      2px 3px 0 0 #26060f,
+      3px 4px 6px rgba(24, 11, 5, 0.48),
+      6px 9px 16px rgba(34, 16, 7, 0.24) !important;
+  }
+
+  .book-leather-stitch {
+    inset: 6px 7px 7px 18px;
+    border-radius: 3px 12px 12px 3px;
+  }
+
+  .book-headband {
+    left: 14px;
+    width: 18px;
+    height: 4.5px;
+  }
+  .book-headband-top { top: 6px; }
+  .book-headband-bottom { bottom: 7px; }
+
+  .book-spine-ribs {
+    left: 2px;
+    top: 64px;
+    bottom: 64px;
+    width: 12px;
+  }
+
+  .book-spine-ribs > span {
+    width: 12px;
+    height: 7px;
+  }
+
+  .book-brass-corner {
+    width: 26px;
+    height: 26px;
+  }
+  .book-brass-tl::before { border-top-left-radius: 10px; }
+  .book-brass-tr::before { border-top-right-radius: 18px; }
+  .book-brass-bl::before { border-bottom-left-radius: 10px; }
+  .book-brass-br::before { border-bottom-right-radius: 18px; }
+  .book-brass-corner::after { width: 4.5px; height: 4.5px; }
+  .book-brass-tl::after { top: 5.5px; left: 5.5px; }
+  .book-brass-tr::after { top: 6.5px; right: 6.5px; }
+  .book-brass-bl::after { bottom: 5.5px; left: 5.5px; }
+  .book-brass-br::after { bottom: 6.5px; right: 6.5px; }
+
+  .book-ribbon-mark {
+    bottom: -22px;
+    right: 54px;
+    width: 18px;
+    height: 31px;
+  }
+
+  .app-wrapper {
+    border-radius: 4px 12px 12px 4px;
+    box-shadow:
+      inset 16px 0 22px -14px rgba(62, 32, 18, 0.22),
+      inset 1px 0 0 rgba(255, 253, 248, 0.72),
+      2.5px 2.5px 0 -0.5px #f9f3e7,
+      2.5px 2.5px 0 0.5px #d7c3a6,
+      5px 5px 0 -0.5px #f0e4d2,
+      5px 5px 0 0.5px #cbb495,
+      7.5px 7.5px 0 -0.5px #e6d6be,
+      7.5px 7.5px 0 0.5px #bda381;
+  }
+}
+
+/* Laptop & Desktop scale (>= 1024px) */
+@media (min-width: 1024px) {
+  .menu-book-stage::before,
+  .menu-book-craft {
+    inset: -15px -20px -21px -26px;
+    border-radius: 12px 22px 22px 12px;
+  }
+
+  .menu-book-stage::before {
+    background:
+      radial-gradient(rgba(255, 232, 198, 0.05) 1px, transparent 1px),
+      radial-gradient(rgba(20, 4, 8, 0.15) 1px, transparent 1px),
+      linear-gradient(148deg, rgba(255, 224, 184, 0.12) 0%, transparent 45%, rgba(24, 4, 10, 0.22) 100%),
+      linear-gradient(
+        90deg,
+        #22050d 0%,
+        #4f1425 7px,
+        #73233a 13px,
+        #310915 19px,
+        #661d32 24px,
+        #5a172a 62%,
+        #46101f 100%
+      );
+    background-size: 6px 6px, 6px 6px, 100% 100%, 100% 100%;
+    background-position: 0 0, 3px 3px, 0 0, 0 0;
+    box-shadow:
+      inset 0 1px 0 rgba(250, 226, 180, 0.32),
+      inset 0 0 0 2px rgba(232, 194, 128, 0.25),
+      inset 0 0 0 5px rgba(42, 10, 19, 0.45),
+      inset 18px 0 24px -12px rgba(0, 0, 0, 0.45),
+      /* Rigid 3mm hardcover board thickness resting directly on placemat */
+      2.5px 3.5px 0 0 #26060f,
+      /* Tight grounded ambient-occlusion contact seam */
+      3px 5px 7px rgba(22, 10, 4, 0.52),
+      /* Short grounded cast shadow (physically flat on oak table) */
+      7px 11px 20px rgba(34, 16, 7, 0.26) !important;
+  }
+
+  .book-leather-stitch {
+    inset: 8px 9px 10px 24px;
+    border: 1px dashed rgba(238, 202, 138, 0.3);
+    border-radius: 4px 15px 15px 4px;
+  }
+
+  .book-headband {
+    left: 20px;
+    width: 24px;
+    height: 5.5px;
+  }
+  .book-headband-top { top: 8px; }
+  .book-headband-bottom { bottom: 10px; }
+
+  .book-spine-ribs {
+    left: 2px;
+    top: 78px;
+    bottom: 78px;
+    width: 17px;
+  }
+
+  .book-spine-ribs > span {
+    width: 17px;
+    height: 8.5px;
+    border-radius: 3px;
+  }
+
+  .book-brass-corner {
+    width: 34px;
+    height: 34px;
+  }
+  .book-brass-tl::before { border-top-left-radius: 12px; }
+  .book-brass-tr::before { border-top-right-radius: 22px; }
+  .book-brass-bl::before { border-bottom-left-radius: 12px; }
+  .book-brass-br::before { border-bottom-right-radius: 22px; }
+  .book-brass-corner::after { width: 5.5px; height: 5.5px; }
+  .book-brass-tl::after { top: 7px; left: 7px; }
+  .book-brass-tr::after { top: 8.5px; right: 8.5px; }
+  .book-brass-bl::after { bottom: 7px; left: 7px; }
+  .book-brass-br::after { bottom: 8.5px; right: 8.5px; }
+
+  .book-ribbon-mark {
+    bottom: -27px;
+    right: 76px;
+    width: 21px;
+    height: 38px;
+    filter: drop-shadow(2px 3px 3px rgba(32, 14, 6, 0.34)) !important;
+  }
+
+  /* Crisp 4-leaf stacked cotton paper block with subtle gilt edge glint */
+  .app-wrapper {
+    border-radius: 4px 13px 13px 4px;
+    box-shadow:
+      inset 20px 0 26px -15px rgba(58, 28, 16, 0.24),
+      inset 1.5px 0 0 rgba(255, 253, 248, 0.78),
+      2.5px 2.5px 0 -0.5px #faf4e8,
+      2.5px 2.5px 0 0.5px #d7c2a3,
+      5.5px 5.5px 0 -0.5px #f1e6d4,
+      5.5px 5.5px 0 0.5px #ccb493,
+      8.5px 8.5px 0 -0.5px #e8d9c2,
+      8.5px 8.5px 0 0.5px #c1a682,
+      11px 11px 0 -0.5px #decba9,
+      11px 11px 0 0.5px #b29265;
+  }
+}
+
+
+/* ==========================================================================
+   ARTISANAL HONEY-TEAK TABLETOP & WOVEN LINEN PLACEMAT POLISH
+   Rich restaurant pendant-lamp lighting, fine cross-woven linen texture,
+   and grounded dining table atmosphere (zero heavy blur/image overhead)
+   ========================================================================== */
+.tabletop-backdrop {
+  background:
+    /* Warm overhead dining pendant-lamp glow centered slightly upper-left */
+    radial-gradient(ellipse 68% 520px at 34% 150px, rgba(255, 246, 222, 0.42) 0%, rgba(255, 238, 204, 0.12) 48%, transparent 74%),
+    /* Soft table-edge depth vignette */
+    linear-gradient(180deg, rgba(52, 27, 12, 0.1) 0%, transparent 16%, transparent 86%, rgba(44, 22, 10, 0.2) 100%),
+    linear-gradient(90deg, rgba(48, 24, 10, 0.22) 0%, transparent 16%, transparent 84%, rgba(48, 24, 10, 0.22) 100%),
+    /* Subtle multi-plank honey-teak warmth variation */
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 244, 224, 0.035) 0px,
+      rgba(255, 244, 224, 0.035) 184px,
+      rgba(68, 38, 16, 0.035) 184px,
+      rgba(68, 38, 16, 0.035) 368px
+    ),
+    linear-gradient(158deg, #ccaE87 0%, #ba9a72 52%, #a5835b 100%) !important;
+}
+
+.tabletop-placemat {
+  background:
+    /* Fine natural linen cross-weave texture */
+    repeating-linear-gradient(
+      0deg,
+      rgba(128, 96, 58, 0.035) 0px,
+      rgba(128, 96, 58, 0.035) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(128, 96, 58, 0.03) 0px,
+      rgba(128, 96, 58, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    /* Soft warm lamp highlight across the woven linen runner */
+    radial-gradient(ellipse 76% 520px at 38% 180px, rgba(255, 251, 242, 0.44), transparent 72%),
+    linear-gradient(155deg, #eadec9 0%, #ded0b7 56%, #d2bfa0 100%) !important;
+  border: 1px solid rgba(255, 248, 234, 0.56);
+  box-shadow:
+    /* Outer stitched linen hem + inner fine gold-ochre thread border */
+    inset 0 0 0 8px transparent,
+    inset 0 0 0 9px rgba(154, 114, 62, 0.34),
+    inset 0 0 0 13px transparent,
+    inset 0 0 0 14px rgba(122, 34, 55, 0.14),
+    inset 0 1px 0 rgba(255, 250, 242, 0.62),
+    /* Tight grounded contact seam flat on the teak table */
+    1px 2px 3px rgba(34, 16, 7, 0.36),
+    4px 7px 14px rgba(42, 22, 10, 0.18) !important;
+}
+
+.tabletop-props {
+  opacity: 0.98;
 }
