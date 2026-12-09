@@ -1,163 +1,150 @@
-# Deployment statis frontend, API dan bot
+# Panduan Deployment Frontend Ogi Resto v6 di Cloudflare Pages
 
-## Pembagian hosting
+Panduan lengkap untuk men-deploy frontend statis **Ogi Resto v6** (Next.js 16.5 Static Export) ke **Cloudflare Pages** melalui https://dash.cloudflare.com/, beserta sinkronisasi **Google OAuth**, **Supabase Auth**, **Backend Rust VPS**, **Bot WhatsApp Baileys**, dan **Pipeline ML**.
 
-| Komponen | Bentuk | Penempatan |
+---
+
+## 1. Pembagian Hosting Arsitektur v6
+
+| Komponen | Bentuk & Repositori | Penempatan Produksi |
 | --- | --- | --- |
-| Frontend | HTML/CSS/JS di out | Netlify atau Vercel static |
-| Backend Express | Stateless HTTP API dengan Supabase | Proyek Vercel terpisah |
-| Database | State order, pembayaran, revision dan audit | Supabase |
-| Bot Baileys | Worker persisten dengan sesi/antrean lokal | Komputer/VPS/host worker dengan disk persisten |
+| **Frontend** | HTML/CSS/JS statis di `out/` (`ogi-resto-fe-2`) | **Cloudflare Pages** (`https://dash.cloudflare.com/`) |
+| **Backend API** | Binary Rust Axum + Nginx HTTPS (`ogi-resto-be-2`) | **VPS** (systemd `ogi-backend`) |
+| **Database & Auth** | PostgreSQL + Supabase Auth (`migrations 001–012`) | **Supabase Cloud** |
+| **Bot WhatsApp** | Worker Node.js Baileys v7 chat pribadi (`ogi-resto-bot-2`) | **VPS** / host persisten dengan disk `.state/` |
+| **Pipeline ML** | Batch script Python RFM & Recommender (`ogi-resto-ml-2`) | **VPS** (dijadwalkan via `cron` harian) |
 
-API tidak perlu berjalan pada mesin yang sama dengan frontend atau bot.
-Ketiganya menggunakan proyek Supabase yang sama untuk data bisnis.
+> Frontend statis di Cloudflare Pages hanya memerlukan akses HTTPS ke **Backend Rust API** dan endpoint publik **Supabase Auth**. Kunci `service_role` Supabase **tidak pernah** dimasukkan ke Cloudflare Pages.
 
-## Build frontend sekarang: localhost
+---
 
-Sesuai konfigurasi lokal, NEXT_PUBLIC_API_URL=/api pada .env.local memakai rewrite saat
-npm run dev. Pada build statis, nilai kosong atau /api diubah menjadi:
-http://localhost:5000/api.
+## 2. Pengaturan Build Statis Next.js
 
-Dari frontend:
+Konfigurasi di `next.config.mjs` sudah disiapkan khusus untuk hosting statis Cloudflare Pages:
+- `output: 'export'` aktif pada saat `npm run build` (menghasilkan folder `out/`).
+- `trailingSlash: true` aktif sehingga setiap route menghasilkan struktur folder statis:
+  - `out/index.html` → `/` (halaman pelanggan, login, menu, riwayat)
+  - `out/ogi/index.html` → `/ogi/` (portal admin)
+  - `out/auth/callback/index.html` → `/auth/callback/` (callback Google OAuth PKCE & verifikasi email)
+  - `out/auth/reset/index.html` → `/auth/reset/` (halaman atur password baru)
+- `images: { unoptimized: true }` sehingga tidak memerlukan Next.js Image Optimization server.
 
-~~~powershell
+---
+
+## 3. Deploy ke Cloudflare Pages (`https://dash.cloudflare.com/`)
+
+### Cara 1 — Hubungkan Langsung ke GitHub (Direkomendasikan)
+
+Dengan cara ini, setiap kali Anda menjalankan `git push` ke branch `main` repositori `ogi-resto-fe-2`, Cloudflare Pages otomatis melakukan build dan menerbitkan versi terbaru.
+
+1. Masuk ke **https://dash.cloudflare.com/**.
+2. Di sidebar kiri, buka **Workers & Pages** → klik **Create** → pilih tab **Pages** → klik **Connect to Git**.
+3. Pilih akun GitHub Anda lalu pilih repositori **`ogi-resto-fe-2`**.
+4. Isi konfigurasi **Set up builds and deployments**:
+
+| Kolom | Nilai yang Diisi |
+| --- | --- |
+| **Project name** | `ogi-resto` *(atau nama bebas; akan menghasilkan `https://ogi-resto.pages.dev`)* |
+| **Production branch** | `main` |
+| **Framework preset** | `Next.js (Static HTML Export)` *(atau `None`)* |
+| **Build command** | `npm run build` |
+| **Build output directory** | `out` |
+| **Root directory (advanced)** | *(kosongkan jika repo khusus frontend seperti `ogi-resto-fe-2`)* |
+
+5. Buka bagian **Environment variables (advanced)** lalu tambahkan variabel berikut (untuk **Production** dan **Preview**):
+
+| Variable name | Contoh Nilai | Keterangan |
+| --- | --- | --- |
+| `NODE_VERSION` | `22` | Wajib Node.js 22+ agar cocok dengan Next.js 16 & React 19. |
+| `NEXT_PUBLIC_API_URL` | `https://api.domain-anda.com/api` *(atau `https://<IP_VPS>/api`)* | Alamat HTTPS publik Backend Rust di VPS (wajib berakhiran `/api`). |
+| `NEXT_PUBLIC_CUSTOMER_AUTH_ENABLED` | `true` | Mengaktifkan gerbang akun pelanggan sebelum menu utama. |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://<PROJECT_REF>.supabase.co` | URL project Supabase produksi. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `<SUPABASE_PUBLISHABLE_OR_ANON_KEY>` | Kunci publik (`anon` / `publishable`) Supabase. **Jangan pakai `service_role`!** |
+
+6. Klik **Save and Deploy** dan tunggu proses build selesai (biasanya 1–2 menit).
+
+> **Penting**: Karena seluruh variabel `NEXT_PUBLIC_*` ditanamkan ke dalam JavaScript saat waktu build, setiap kali Anda mengubah nilai variabel di Cloudflare Dashboard (**Settings > Environment variables**), Anda **wajib** masuk ke tab **Deployments** lalu klik **Retry deployment** agar perubahan terbaca oleh browser.
+
+### Cara 2 — Unggah Manual Folder `out/` (Direct Upload)
+
+Cocok jika ingin membangun secara lokal terlebih dahulu:
+
+1. Isi `.env.local` dengan nilai produksi (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_CUSTOMER_AUTH_ENABLED=true`).
+2. Jalankan build lokal dari folder `frontend/`:
+   ```powershell
+   npm.cmd ci
+   npm.cmd run build
+   ```
+3. Pastikan folder `out/` sudah terbentuk (jangan unggah `.next/` atau `node_modules/`).
+4. Di https://dash.cloudflare.com/ → **Workers & Pages > Create > Pages > Upload assets** → drag-and-drop isi folder `out/` (atau via CLI `npx wrangler pages deploy out`).
+
+---
+
+## 4. Sinkronisasi Domain Cloudflare dengan Google OAuth & Supabase Auth
+
+Setelah Cloudflare Pages memberikan domain publik (misalnya `https://ogi-resto.pages.dev` atau custom domain `https://ogiresto.com`), **wajib** perbarui dua dashboard berikut agar login Google, verifikasi email, dan reset password berjalan di domain produksi:
+
+### A. Google Cloud Console (`Google Auth Platform`)
+1. Buka **Clients → Ogi Resto Web**:
+   - Tambahkan pada **Authorized JavaScript origins** (tanpa `/` di akhir):
+     ```text
+     https://ogi-resto.pages.dev
+     ```
+     *(Tambahkan juga `https://domain-custom-anda.com` bila memakai Custom Domain di Cloudflare Pages.)*
+   - **Authorized redirect URIs** (`https://<PROJECT_REF>.supabase.co/auth/v1/callback`) **tidak perlu diubah**.
+2. Buka **Audience**:
+   - Pastikan status sudah **Publish App** (*In production*) agar semua karyawan dengan akun Gmail dapat langsung login.
+
+### B. Supabase Dashboard (`Authentication > URL Configuration`)
+1. Ubah **Site URL** menjadi domain Cloudflare Pages Anda:
+   ```text
+   https://ogi-resto.pages.dev
+   ```
+2. Tambahkan dua alamat berikut pada **Redirect URLs** (wajib dengan `/` di akhir):
+   ```text
+   https://ogi-resto.pages.dev/auth/callback/
+   https://ogi-resto.pages.dev/auth/reset/
+   ```
+3. Klik **Save**.
+4. Untuk operasional produksi, aktifkan **Custom SMTP** pada **Project Settings > Authentication > SMTP Settings** agar email verifikasi & reset password tidak terkena batas rate-limit email bawaan Supabase.
+
+---
+
+## 5. Custom Domain & CORS Backend
+
+- **Custom Domain di Cloudflare Pages**: Jika Anda memiliki domain sendiri di Cloudflare DNS, buka project Pages → tab **Custom domains** → **Set up a custom domain**. Sertifikat SSL otomatis diterbitkan oleh Cloudflare.
+- **HTTPS Backend di VPS**: Karena Cloudflare Pages berjalan di `https://`, alamat `NEXT_PUBLIC_API_URL` **wajib menggunakan `https://`** agar browser tidak memblokir permintaan karena *Mixed Content*. Pastikan layanan backend Rust di VPS berjalan di balik Nginx HTTPS dan merespons `GET /api/health` dengan `{"status":"ok"}`.
+
+---
+
+## 6. Build & Pratinjau Lokal Sebelum Push
+
+```powershell
+# Jalankan server development (proxy /api -> http://localhost:5000/api)
+npm.cmd run dev
+
+# Cek ESLint & unit test
+npm.cmd run lint
+node --test tests/customerPresenter.test.mjs tests/waitingPresenters.test.mjs
+
+# Uji static export lokal ke folder out/
 npm.cmd run build
-~~~
+```
 
-Hasil siap unggah ada di out, termasuk index.html dan ogi/index.html.
-Folder .next adalah hasil internal build, bukan folder yang diunggah untuk mode statis.
+---
 
-Preview lokal:
+## 7. Checklist Verifikasi Setelah Deploy ke Cloudflare Pages
 
-~~~powershell
-npm.cmd start
-# atau npm.cmd run preview
-~~~
+- [ ] Buka `https://<domain-cloudflare>/` — halaman karcis login tampil rapi tanpa error konsol dan tanpa kedipan menu utama.
+- [ ] Uji **Lanjutkan dengan Google** → kembali ke `/auth/callback/` → masuk ke **Lengkapi Profil** / **Menu Utama**.
+- [ ] Uji **Daftar Akun** (email + username) → email verifikasi mengarah ke `/auth/callback/` → login berhasil menggunakan **Nama Pengguna** dan **Email**.
+- [ ] Uji **Lupa Password** → tautan email mengarah ke `/auth/reset/` → simpan password baru berhasil.
+- [ ] Uji **Checkout**, tombol **Salin Format & Buka WhatsApp** (`+62 851-8170-0991`), dan halaman **Lihat Riwayat Pesanan** (matriks kasbon & cash tampil).
+- [ ] Buka `https://<domain-cloudflare>/ogi/` — portal admin dapat login, termasuk tab **Analitik ML**.
 
-Preview hanya melayani file pada http://127.0.0.1:3000. Backend tetap dijalankan terpisah
-pada port 5000. Preview tidak menyediakan proxy /api; bundle statis memakai alamat API absolut.
-Halaman admin tersedia di /ogi/.
+---
 
-Localhost mengacu pada perangkat yang membuka website. Build localhost tidak dapat
-menghubungi komputer Anda dari HP/perangkat pengunjung melalui internet. Sebelum dipakai
-online, ganti URL backend publik dan build ulang.
-
-## Mengganti alamat backend nanti
-
-Pada .env.local atau environment hosting:
-
-~~~dotenv
-NEXT_PUBLIC_API_URL=https://nama-backend.vercel.app/api
-~~~
-
-Jika hanya domain backend diisi, konfigurasi menambahkan /api pada root domain.
-Jangan menambahkan token, username/password URL, query, atau fragment ke variabel ini.
-NEXT_PUBLIC_ terbaca publik dalam JavaScript; tidak boleh berisi rahasia.
-
-Setiap perubahan URL memerlukan build dan unggah ulang out. Mengubah environment setelah
-out dibuat tidak mengubah URL yang telah tertanam pada bundle browser.
-
-## Netlify
-
-### Unggah folder jadi
-
-1. Build di komputer.
-2. Unggah/drag-and-drop folder out melalui Netlify manual deploy.
-3. Pastikan yang diunggah isi folder build, bukan source atau .next.
-4. Periksa / dan /ogi/.
-
-### Dari Git
-
-- Root/base directory: frontend jika repository masih mencakup folder induk;
-  gunakan root repository jika repo khusus frontend.
-- Build command: npm run build.
-- Publish directory: out.
-- Node: 22, mengikuti netlify.toml.
-- Isi NEXT_PUBLIC_API_URL pada environment Netlify sebelum build online.
-
-netlify.toml sudah disertakan. Tidak perlu catch-all rewrite ke index.html:
-setiap route memiliki file HTML sendiri.
-
-## Vercel frontend
-
-Gunakan proyek terpisah dari backend. vercel.json frontend sudah mengatur:
-
-- Framework: Other (framework null), agar hasil dilayani sebagai static.
-- Install: npm ci.
-- Build: npm run build.
-- Output: out.
-- Trailing slash aktif untuk route folder seperti /ogi/.
-
-Jika impor dari Git, pilih root folder frontend atau root repo frontend yang bersangkutan.
-Set NEXT_PUBLIC_API_URL sebelum build. Vercel akan membangun source dan menyajikan out.
-
-Untuk folder yang sudah dibangun, Vercel juga dapat menerima static directory melalui CLI,
-misalnya dari frontend:
-
-~~~powershell
-npx vercel out
-~~~
-
-Perintah tersebut melakukan deployment; jalankan sendiri setelah memastikan URL API di build
-sudah benar. Konfigurasi output .vercel/output adalah mekanisme lain dan bukan out Next.js ini.
-
-## Backend di Vercel
-
-Backend yang ada sudah mengekspor Express app melalui src/server.js dan memiliki vercel.json.
-app.listen tidak dipanggil saat VERCEL aktif. Impor repository backend sebagai proyek terpisah,
-dengan root backend jika diperlukan. Gunakan preset Other sesuai konfigurasi backend yang ada.
-
-Isi environment Vercel:
-- SUPABASE_URL
-- SUPABASE_KEY service_role/secret
-- ADMIN_USERNAME
-- ADMIN_PASSWORD
-- JWT_SECRET
-
-PORT hanya diperlukan untuk server lokal. Variabel webhook Meta hanya diperlukan jika integrasi
-Cloud API tersebut dipakai. API Vercel tidak perlu kunci sesi Baileys.
-
-Terapkan seluruh migrasi database melalui SQL Editor Supabase terlebih dahulu.
-Periksa https://nama-backend.vercel.app/api/health setelah deploy.
-Kemudian gunakan https://nama-backend.vercel.app/api pada frontend dan build ulang.
-
-API bersifat stateless untuk data bisnis: session admin adalah token bertanda tangan,
-sementara order, waiting, revision, audit dan pembayaran berada di Supabase.
-Client Supabase dalam memori hanya koneksi/helper, bukan penyimpanan utama.
-Fallback JSON development ditolak ketika VERCEL aktif agar tidak mengandalkan disk sementara.
-
-vercelignore backend mengecualikan environment, data lokal, worker bot dan fixture test.
-Konfigurasi ini disiapkan dan diuji secara lokal; tidak melakukan deployment otomatis.
-
-## Bot WhatsApp
-
-Bot membutuhkan koneksi yang terus hidup, antrean retry, sesi terenkripsi dan disk persisten.
-Worker ini tidak dijalankan di Vercel Functions/hosting frontend statis.
-
-Pilihan operasional:
-- Komputer sendiri yang tetap hidup dan terhubung internet.
-- VPS atau layanan worker/container dengan disk persisten dan satu replika untuk state yang sama.
-
-Di host bot, siapkan backend beserta dependency worker dan environment Supabase/grup/kunci sesi:
-
-~~~powershell
-npm.cmd ci
-npm.cmd --prefix whatsapp-bot ci
-npm.cmd run bot:code
-npm.cmd run bot:wa
-~~~
-
-Tidak perlu menjalankan HTTP API lokal pada host bot jika API sudah di Vercel: worker memakai
-modul database langsung. Tidak perlu tunnel atau port publik untuk bot.
-Jangan mengunggah .state atau menaruhnya pada filesystem yang hilang setiap redeploy.
-Gunakan kunci sesi yang tetap dan backup privat.
-
-Jika komputer bot mati, pencatatan WA otomatis berhenti. Website/API dan input manual admin
-tetap dapat dipakai selama hosting dan Supabase tersedia.
-
-## Referensi
-
-- [Next.js static export](https://nextjs.org/docs/app/guides/static-exports)
-- [Netlify manual deploy](https://docs.netlify.com/deploy/create-deploys/)
-- [Express di Vercel](https://vercel.com/docs/frameworks/backend/express)
-- [Batas Vercel Functions](https://vercel.com/docs/functions/limitations)
+## Referensi Resmi
+- [Deploy static Next.js di Cloudflare Pages](https://developers.cloudflare.com/pages/framework-guides/nextjs/deploy-a-static-nextjs-site/)
+- [Next.js Static Exports](https://nextjs.org/docs/app/guides/static-exports)
+- [Supabase Auth Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
