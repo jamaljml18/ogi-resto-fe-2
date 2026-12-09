@@ -52,7 +52,7 @@ export default function PendingPaymentModal({ order, isOpen, status, error, onRe
           </div>
           <p id="pending-payment-description">{cancelled
             ? 'Pesanan ini telah dihapus oleh admin. Hubungi admin jika pembayaran sudah dilakukan.'
-            : 'Satu langkah lagi sebelum pesanan Anda disiapkan. Lakukan pembayaran, lalu kirim bukti ke grup Ogi Resto.'}</p>
+            : 'Satu langkah lagi sebelum pesanan Anda disiapkan. Lakukan pembayaran, lalu kirim foto bukti transfer ke WhatsApp pribadi Ogi Resto (+62 851-8170-0991).'}</p>
         </header>
 
         <div className="pending-payment-content">
@@ -83,8 +83,8 @@ export default function PendingPaymentModal({ order, isOpen, status, error, onRe
               <div className="pending-payment-step-heading">
                 <span className="pending-payment-step-number" aria-hidden="true">2</span>
                 <div>
-                  <h3 id="pending-proof-title">Kirim bukti ke grup</h3>
-                  <p>Lampirkan foto bukti transfer dan tempel format ini sebagai caption pada foto yang sama.</p>
+                  <h3 id="pending-proof-title">Kirim bukti ke WhatsApp pribadi</h3>
+                  <p>Buka chat +62 851-8170-0991, lampirkan foto bukti transfer, dan tempel format 4 baris ini sebagai caption pada foto yang sama.</p>
                 </div>
               </div>
               <WhatsappPaymentConfirmation order={order} />

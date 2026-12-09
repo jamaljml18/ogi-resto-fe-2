@@ -20,6 +20,7 @@ import {useCustomerOrderPresenter} from './useCustomerOrderPresenter';
 import { usePendingPaymentPresenter } from './usePendingPaymentPresenter';
 import { useWaitingPaymentsPresenter } from './useWaitingPaymentsPresenter';
 import { useOrderEditorPresenter } from './useOrderEditorPresenter';
+import { useCustomerAuthPresenter } from './useCustomerAuthPresenter';
 
 export function useCateringPresenter({ initialAdminOpen = false } = {}) {
   const schedule = useOrderSchedulePresenter();
@@ -137,9 +138,18 @@ export function useCateringPresenter({ initialAdminOpen = false } = {}) {
   const [catalogError,setCatalogError] = useState('');
   const [catalogDay,setCatalogDay] = useState('');
   const catalogReady = Boolean(activeSelectedDay) && catalogDay === activeSelectedDay;
+  const customerAuth = useCustomerAuthPresenter({ bypassGate: initialAdminOpen });
   const pendingPayment = usePendingPaymentPresenter({ restore: !initialAdminOpen });
-  const customer = useCustomerOrderPresenter({menus,catalogReady,catalogError,schedule,
-    onWaitingOrder: pendingPayment.trackWaitingOrder, waitingForPayment: Boolean(pendingPayment.pendingOrder)});
+  const customer = useCustomerOrderPresenter({
+    menus,
+    catalogReady,
+    catalogError,
+    schedule,
+    onWaitingOrder: pendingPayment.trackWaitingOrder,
+    waitingForPayment: Boolean(pendingPayment.pendingOrder),
+    customerProfile: customerAuth.customer,
+    customerToken: customerAuth.sessionToken
+  });
   const {setCart} = customer;
   const menuRequest = useRef(0);
   useEffect(() => {
@@ -708,6 +718,8 @@ export function useCateringPresenter({ initialAdminOpen = false } = {}) {
     ...paymentHistoryPresenter,
     ...waitingPayments,
     ...orderEditor,
+    customerAuth,
+    adminToken,
     availableDivisions,
     availableCompanies,
     availableLocations,

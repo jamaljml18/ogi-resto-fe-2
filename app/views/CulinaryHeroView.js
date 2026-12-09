@@ -1,30 +1,15 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 
-export default function CulinaryHeroView({ activeSelectedDay, totalMenusCount }) {
-  function handlePointerMove(event) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty('--hero-mx', `${event.clientX - rect.left}px`);
-    event.currentTarget.style.setProperty('--hero-my', `${event.clientY - rect.top}px`);
-  }
-
+function CulinaryHeroView({ activeSelectedDay, totalMenusCount }) {
   return (
     <section
       className="culinary-hero"
       aria-label="Highlight Sajian Ogi Resto"
-      onMouseMove={handlePointerMove}
     >
       <div className="culinary-hero-pattern" aria-hidden="true" />
       <div className="culinary-hero-glow" aria-hidden="true" />
-      <div className="culinary-hero-motes" aria-hidden="true">
-        <span className="hero-mote hero-mote-1" />
-        <span className="hero-mote hero-mote-2" />
-        <span className="hero-mote hero-mote-3" />
-        <span className="hero-mote hero-mote-4" />
-        <span className="hero-mote hero-mote-5" />
-        <span className="hero-mote hero-mote-6" />
-      </div>
 
       <div className="culinary-hero-inner">
         <div className="culinary-hero-copy">
@@ -91,3 +76,5 @@ export default function CulinaryHeroView({ activeSelectedDay, totalMenusCount })
     </section>
   );
 }
+
+export default memo(CulinaryHeroView);

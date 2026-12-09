@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 
-export default function MenuCategoryIcon({ category, size = 28, className = '' }) {
+function MenuCategoryIcon({ category, size = 28, className = '' }) {
   switch (category) {
     // Karbohidrat — mangkuk nasi hangat
     case 'Karbohidrat':
@@ -92,3 +92,5 @@ export default function MenuCategoryIcon({ category, size = 28, className = '' }
       );
   }
 }
+
+export default memo(MenuCategoryIcon);

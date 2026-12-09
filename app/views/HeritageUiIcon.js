@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 
-export default function HeritageUiIcon({
+function HeritageUiIcon({
   name,
   size = 18,
   onDark = false,
@@ -42,16 +42,35 @@ export default function HeritageUiIcon({
         </svg>
       );
 
-    // Pesan Hari Ini — kilau sajian hangat siap saji
+    // Pesan Hari Ini — sajian hangat siap saji hari ini (tudung saji + uap hangat)
     case 'today':
       return (
         <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
-            d="M13.2 2.8 5.6 12.6h5.5l-1 8.6 8.3-10.2h-5.6l.4-8.2Z"
-            fill={onDark ? '#f7d894' : '#e8b964'}
-            stroke={onDark ? '#fff9eb' : '#7f293f'}
+            d="M9.4 6.6c0-1 .7-1.4.7-2.4M14.6 6.6c0-1 .7-1.4.7-2.4"
+            stroke={onDark ? '#f7d894' : '#c59a55'}
             strokeWidth="1.55"
+            strokeLinecap="round"
+          />
+          <circle cx="12" cy="8.1" r="1.15" fill={onDark ? '#f7d894' : '#c59a55'} />
+          <path
+            d="M4.4 17a7.6 7.6 0 0 1 15.2 0H4.4Z"
+            fill={onDark ? 'rgba(247, 216, 148, 0.24)' : '#f7ecda'}
+            stroke={onDark ? '#fff9eb' : '#7f293f'}
+            strokeWidth="1.65"
             strokeLinejoin="round"
+          />
+          <path
+            d="M8.3 13.3a4.4 4.4 0 0 1 3.7-2"
+            stroke={onDark ? '#f7d894' : '#c59a55'}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M2.8 19.3h18.4"
+            stroke={onDark ? '#fff9eb' : '#7f293f'}
+            strokeWidth="1.8"
+            strokeLinecap="round"
           />
         </svg>
       );
@@ -183,3 +202,5 @@ export default function HeritageUiIcon({
       return null;
   }
 }
+
+export default memo(HeritageUiIcon);

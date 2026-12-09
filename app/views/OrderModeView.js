@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 import HeritageUiIcon from './HeritageUiIcon';
 
-export default function OrderModeView({
+function OrderModeView({
   orderMode,
   setOrderMode,
   todayName,
@@ -118,3 +118,5 @@ export default function OrderModeView({
     </div>
   );
 }
+
+export default memo(OrderModeView);

@@ -10,6 +10,7 @@ import AdminKasbonView from './admin/AdminKasbonView';
 import AdminLoginView from './admin/AdminLoginView';
 import AdminEditMenuView from './admin/AdminEditMenuView';
 import AdminAddMenuView from './admin/AdminAddMenuView';
+import AdminMlInsightsView from './admin/AdminMlInsightsView';
 import OgiLogo from './OgiLogo';
 
 export default function AdminModalView(props) {
@@ -126,6 +127,7 @@ export default function AdminModalView(props) {
                   <option value="waiting">Menunggu Pembayaran</option>
                   <option value="kasbon">Kasbon Bulanan ({monthlyKasbonMatrix?.usersWithKasbonCount || 0})</option>
                   <option value="payments">Riwayat Pembayaran</option>
+                  <option value="ml">Analitik ML (RFM &amp; Rekomendasi)</option>
                 </select>
               </div>
 
@@ -217,6 +219,21 @@ export default function AdminModalView(props) {
                     <span>Riwayat Pembayaran</span>
                   </span>
                 </button>
+
+                <button
+                  type="button"
+                  className={`admin-pill-tab ${adminActiveTab === 'ml' ? 'active' : ''}`}
+                  aria-current={adminActiveTab === 'ml' ? 'page' : undefined}
+                  title="Analitik Machine Learning (RFM & Rekomendasi)"
+                  onClick={() => setAdminActiveTab('ml')}
+                >
+                  <span className="admin-pill-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 19h16M7 16V9m5 7V5m5 11v-4" />
+                    </svg>
+                    <span>Analitik ML</span>
+                  </span>
+                </button>
               </div>
             </nav>
 
@@ -228,6 +245,7 @@ export default function AdminModalView(props) {
                 {adminActiveTab === 'payments' && <AdminPaymentHistoryView {...props} />}
                 {adminActiveTab === 'waiting' && <AdminWaitingPaymentsView {...props} />}
                 {adminActiveTab === 'kasbon' && <AdminKasbonView {...props} />}
+                {adminActiveTab === 'ml' && <AdminMlInsightsView authToken={props.adminToken} />}
               </div>
             </div>
           </div>

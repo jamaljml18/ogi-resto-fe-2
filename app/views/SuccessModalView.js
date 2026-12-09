@@ -66,7 +66,7 @@ export default function SuccessModalView({
             <p className="success-desc">
               Terima kasih telah memesan makan siang di <strong>Ogi Resto</strong>.
               {awaitingPayment
-                ? ' Silakan lakukan pembayaran dan kirim bukti ke grup untuk menyelesaikan transaksi.'
+                ? ' Silakan lakukan pembayaran dan kirim foto bukti transfer ke WhatsApp pribadi (+62 851-8170-0991) untuk menyelesaikan transaksi.'
                 : ' Pesanan Anda telah tercatat dan akan disiapkan oleh tim dapur.'}
             </p>
 

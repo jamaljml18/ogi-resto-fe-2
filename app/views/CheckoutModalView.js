@@ -21,9 +21,13 @@ export default function CheckoutModalView({
   checkoutError,
   availableCompanies,
   availableDivisions,
-  availableLocations
+  availableLocations,
+  customerProfile = null,
+  onOpenProfileModal
 }) {
   if (!isOpen) return null;
+
+  const hasVerifiedProfile = Boolean(customerProfile?.profile_completed);
 
   const isCash = (formData.paymentMethod || 'Cash') === 'Cash';
   const activeDateLabel =
@@ -98,62 +102,87 @@ export default function CheckoutModalView({
 
           {/* Form Data Diri */}
           <form id="orderForm" onSubmit={onSubmitOrder}>
-            {/* 1. Nama Lengkap */}
-            <div className="form-group">
-              <label className="form-label">
-                Nama Lengkap <span className="req">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                className="form-input"
-                placeholder="Contoh: Budi Santoso"
-                value={formData.userName}
-                onChange={(e) => setFormData({ ...formData, userName: e.target.value })}
-              />
-            </div>
+            {hasVerifiedProfile ? (
+              <div className="checkout-verified-profile">
+                <div className="checkout-verified-profile-head">
+                  <div>
+                    <span className="checkout-verified-eyebrow">Identitas Pemesan (Otomatis dari Profil)</span>
+                    <strong>{customerProfile.full_name}</strong>
+                    <span className="checkout-verified-meta">
+                      {customerProfile.company || 'PT BMT'} &middot; Divisi {customerProfile.division}
+                    </span>
+                  </div>
+                  {onOpenProfileModal && (
+                    <button
+                      type="button"
+                      className="customer-auth-link-btn is-primary"
+                      onClick={onOpenProfileModal}
+                    >
+                      Ubah profil
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* 1. Nama Lengkap */}
+                <div className="form-group">
+                  <label className="form-label">
+                    Nama Lengkap <span className="req">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    className="form-input"
+                    placeholder="Contoh: Budi Santoso"
+                    value={formData.userName}
+                    onChange={(e) => setFormData({ ...formData, userName: e.target.value })}
+                  />
+                </div>
 
-            {/* 2. Perusahaan */}
-            <div className="form-group">
-              <label className="form-label">
-                Perusahaan <span className="req">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                list="companyList"
-                className="form-input"
-                placeholder="Pilih dari daftar atau ketik nama perusahaan..."
-                value={formData.company}
-                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-              />
-              <datalist id="companyList">
-                {(availableCompanies || PRESET_COMPANIES).map((c) => (
-                  <option key={c} value={c} />
-                ))}
-              </datalist>
-            </div>
+                {/* 2. Perusahaan */}
+                <div className="form-group">
+                  <label className="form-label">
+                    Perusahaan <span className="req">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    list="companyList"
+                    className="form-input"
+                    placeholder="Pilih dari daftar atau ketik nama perusahaan..."
+                    value={formData.company}
+                    onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                  />
+                  <datalist id="companyList">
+                    {(availableCompanies || PRESET_COMPANIES).map((c) => (
+                      <option key={c} value={c} />
+                    ))}
+                  </datalist>
+                </div>
 
-            {/* 3. Divisi / Departemen */}
-            <div className="form-group">
-              <label className="form-label">
-                Divisi / Departemen <span className="req">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                list="divisionList"
-                className="form-input"
-                placeholder="Pilih dari daftar atau ketik divisi..."
-                value={formData.division}
-                onChange={(e) => setFormData({ ...formData, division: e.target.value })}
-              />
-              <datalist id="divisionList">
-                {(availableDivisions || PRESET_DIVISIONS).map((d) => (
-                  <option key={d} value={d} />
-                ))}
-              </datalist>
-            </div>
+                {/* 3. Divisi / Departemen */}
+                <div className="form-group">
+                  <label className="form-label">
+                    Divisi / Departemen <span className="req">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    list="divisionList"
+                    className="form-input"
+                    placeholder="Pilih dari daftar atau ketik divisi..."
+                    value={formData.division}
+                    onChange={(e) => setFormData({ ...formData, division: e.target.value })}
+                  />
+                  <datalist id="divisionList">
+                    {(availableDivisions || PRESET_DIVISIONS).map((d) => (
+                      <option key={d} value={d} />
+                    ))}
+                  </datalist>
+                </div>
+              </>
+            )}
 
             {/* 4. Lokasi Makanan */}
             <div className="form-group">
@@ -248,7 +277,7 @@ export default function CheckoutModalView({
                   <span className="heritage-hint-icon" aria-hidden="true">
                     <HeritageUiIcon name="tip" size={16} />
                   </span>
-                  <span>Setelah mengirim pesanan, detail Nomor Rekening &amp; konfirmasi grup WhatsApp akan ditampilkan otomatis.</span>
+                  <span>Setelah mengirim pesanan, detail Nomor Rekening &amp; format kirim bukti transfer ke WhatsApp pribadi Ogi Resto akan ditampilkan otomatis.</span>
                 </div>
               )}
             </div>

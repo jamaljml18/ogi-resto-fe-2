@@ -1,6 +1,8 @@
 'use client';
 
-export default function TabletopBackdrop() {
+import React, { memo } from 'react';
+
+function TabletopBackdrop() {
   return (
     <div className="tabletop-backdrop" aria-hidden="true">
       {/* Warm artisan honey-teak wood planks & organic flowing woodgrain */}
@@ -395,3 +397,5 @@ export default function TabletopBackdrop() {
     </div>
   );
 }
+
+export default memo(TabletopBackdrop);

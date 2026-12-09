@@ -2,11 +2,21 @@
 import {useState,useMemo,useRef} from 'react';
 import {orderModel} from '../models/orderModel';
 import {summarizeCart} from '../models/cartModel';
-export function useCustomerOrderPresenter({menus,catalogReady,catalogError,schedule,onWaitingOrder,waitingForPayment=false}) {
+export function useCustomerOrderPresenter({
+  menus,
+  catalogReady,
+  catalogError,
+  schedule,
+  onWaitingOrder,
+  waitingForPayment = false,
+  customerProfile = null,
+  customerToken = ''
+}) {
   const {orderMode,todayName,tomorrowName,customDayName,todayIsoDate,tomorrowIsoDate,customDate,defaultCustomIsoDate} = schedule;
   const [checkoutError,setCheckoutError] = useState('');
   const submitting = useRef(false);
   const checkoutAttempt = useRef(null);
+  const attributionRef = useRef({});
   // Keranjang
   const [cart, setCart] = useState({});
 
@@ -16,15 +26,29 @@ export function useCustomerOrderPresenter({menus,catalogReady,catalogError,sched
   const [lastSubmittedOrder, setLastSubmittedOrder] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Form Data Diri
+  // Form Data Diri (otomatis terisi dari profil terverifikasi bila pelanggan login)
   const [formData, setFormData] = useState({
-    userName: '',
-    company: 'PT BMT',
-    division: '',
-    location: '',
+    userName: customerProfile?.full_name || '',
+    company: customerProfile?.company || 'PT BMT',
+    division: customerProfile?.division || '',
+    location: customerProfile?.default_location || '',
     notes: '',
     paymentMethod: 'Cash'
   });
+
+  const effectiveFormData = useMemo(
+    () =>
+      customerProfile
+        ? {
+            ...formData,
+            userName: customerProfile.full_name || formData.userName,
+            company: customerProfile.company || 'PT BMT',
+            division: customerProfile.division || formData.division,
+            location: formData.location || customerProfile.default_location || ''
+          }
+        : formData,
+    [formData, customerProfile]
+  );
 
   // Cart Actions
   const handleAddToCart = (id) => {
@@ -32,6 +56,13 @@ export function useCustomerOrderPresenter({menus,catalogReady,catalogError,sched
       ...prev,
       [id]: (prev[id] || 0) + 1
     }));
+  };
+
+  const handleAddFromRecommendation = (id, attribution) => {
+    if (attribution?.menu_id && attribution?.request_id) {
+      attributionRef.current[id] = attribution;
+    }
+    handleAddToCart(id);
   };
 
   const handleRemoveFromCart = (id) => {
@@ -76,13 +107,17 @@ export function useCustomerOrderPresenter({menus,catalogReady,catalogError,sched
         ? tomorrowIsoDate
         : (customDate || defaultCustomIsoDate);
 
+    const attributedItems = cartSummary.itemsList
+      .map((it) => attributionRef.current[it.id])
+      .filter(Boolean);
+
     const payload = {
-      userName: formData.userName,
-      company: formData.company,
-      division: formData.division,
-      location: formData.location,
-      notes: formData.notes || '',
-      paymentMethod: formData.paymentMethod || 'Cash',
+      userName: effectiveFormData.userName,
+      company: effectiveFormData.company || 'PT BMT',
+      division: effectiveFormData.division,
+      location: effectiveFormData.location,
+      notes: effectiveFormData.notes || '',
+      paymentMethod: effectiveFormData.paymentMethod || 'Cash',
       items: cartSummary.itemsList,
       totalPrice: cartSummary.totalPrice,
       orderDay:
@@ -91,7 +126,8 @@ export function useCustomerOrderPresenter({menus,catalogReady,catalogError,sched
           : orderMode === 'tomorrow'
           ? `Besok (${chosenScheduleDay})`
           : `PO (${chosenScheduleDay})`,
-      orderDate: chosenIsoDate
+      orderDate: chosenIsoDate,
+      ...(attributedItems.length ? { recommendationAttribution: attributedItems } : {})
     };
 
     const signature = JSON.stringify(payload);
@@ -104,10 +140,14 @@ export function useCustomerOrderPresenter({menus,catalogReady,catalogError,sched
     if (checkoutAttempt.current.token) payload.paymentToken = checkoutAttempt.current.token;
 
     try {
-      const resData = await orderModel.submitOrder(payload);
+      const resData = await orderModel.submitOrder(
+        payload,
+        customerToken ? { token: customerToken } : undefined
+      );
       if (!resData.success || !resData.order) throw new Error('Konfirmasi pesanan dari server tidak valid.');
       if (resData.order.payment_status === 'waiting') onWaitingOrder?.(resData.order);
       checkoutAttempt.current = null;
+      attributionRef.current = {};
       setLastSubmittedOrder(resData.order);
       setShowCheckoutModal(false);
       setShowSuccessModal(true);
@@ -121,7 +161,7 @@ export function useCustomerOrderPresenter({menus,catalogReady,catalogError,sched
   };
 
 
-  return {cart,setCart,cartSummary,handleAddToCart,handleRemoveFromCart,handleClearCart,
-    formData,setFormData,showCheckoutModal,setShowCheckoutModal,showSuccessModal,setShowSuccessModal,
+  return {cart,setCart,cartSummary,handleAddToCart,handleAddFromRecommendation,handleRemoveFromCart,handleClearCart,
+    formData:effectiveFormData,setFormData,showCheckoutModal,setShowCheckoutModal,showSuccessModal,setShowSuccessModal,
     lastSubmittedOrder,isSubmitting,handleSubmitOrder,checkoutError};
 }

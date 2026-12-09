@@ -17,7 +17,8 @@ export default function MenuCatalogView({
   onAddToCart,
   onRemoveFromCart,
   searchQuery,
-  onResetSearch
+  onResetSearch,
+  recommendationsSlot = null
 }) {
   const [burstMap, setBurstMap] = useState({});
   const [flyers, setFlyers] = useState([]);
@@ -93,25 +94,6 @@ export default function MenuCatalogView({
     }, 650);
   }
 
-  function handleCardPointerMove(event) {
-    const el = event.currentTarget;
-    const rect = el.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    el.style.setProperty('--card-mx', `${x}px`);
-    el.style.setProperty('--card-my', `${y}px`);
-    const rx = ((y / rect.height) - 0.5) * -4.6;
-    const ry = ((x / rect.width) - 0.5) * 4.6;
-    el.style.setProperty('--tilt-x', `${rx.toFixed(2)}deg`);
-    el.style.setProperty('--tilt-y', `${ry.toFixed(2)}deg`);
-  }
-
-  function handleCardPointerLeave(event) {
-    const el = event.currentTarget;
-    el.style.setProperty('--tilt-x', '0deg');
-    el.style.setProperty('--tilt-y', '0deg');
-  }
-
   return (
     <>
       {/* Category Pills Navigation */}
@@ -137,6 +119,7 @@ export default function MenuCatalogView({
       </nav>
 
       <div className="main-content">
+        {activeCategory === 'Semua' && !searchQuery.trim() && recommendationsSlot}
         {catalogError && <p role="alert" className="notice notice-error">{catalogError}</p>}
         {/* Title & Count */}
         <div className="section-title">
@@ -190,9 +173,7 @@ export default function MenuCatalogView({
                 <article
                   key={item.id}
                   className={`menu-card menu-card-reveal ${qty > 0 ? 'is-selected' : ''}`}
-                  style={{ '--stagger-delay': `${Math.min(idx, 14) * 32}ms` }}
-                  onMouseMove={handleCardPointerMove}
-                  onMouseLeave={handleCardPointerLeave}
+                  style={{ '--stagger-delay': `${Math.min(idx, 14) * 24}ms` }}
                 >
                   <div className="menu-card-spotlight" aria-hidden="true" />
                   {qty > 0 && (

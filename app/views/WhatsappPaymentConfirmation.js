@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import { normalizeCompany } from '../models/identityModel';
-import { WHATSAPP_GROUP_URL } from '../models/whatsappConfig';
+import { WHATSAPP_PRIVATE_DISPLAY, WHATSAPP_PRIVATE_URL } from '../models/whatsappConfig';
 
 export default function WhatsappPaymentConfirmation({ order }) {
   const inputId = useId();
@@ -63,14 +63,14 @@ export default function WhatsappPaymentConfirmation({ order }) {
         </button>
       </div>
       <p className="whatsapp-copy-status" role="status" aria-live="polite" aria-atomic="true">
-        {copyStatus === 'copied' && 'Format berhasil disalin. Tempel sebagai caption foto bukti transfer di grup.'}
+        {copyStatus === 'copied' && `Format 4 baris berhasil disalin. Lampirkan foto bukti transfer di chat WhatsApp (${WHATSAPP_PRIVATE_DISPLAY}) lalu tempel format sebagai caption.`}
         {copyStatus === 'error' && 'Belum bisa disalin otomatis. Pilih teks format di atas, lalu salin manual.'}
       </p>
-      <a href={WHATSAPP_GROUP_URL} onClick={() => { void copyMessage(); }} target="_blank" rel="noopener noreferrer" className="btn-whatsapp-confirm whatsapp-open-group">
-        <span aria-hidden="true">💬</span> Salin &amp; Buka Grup WhatsApp
+      <a href={WHATSAPP_PRIVATE_URL} onClick={() => { void copyMessage(); }} target="_blank" rel="noopener noreferrer" className="btn-whatsapp-confirm whatsapp-open-group">
+        <span>Salin Format &amp; Buka WhatsApp</span>
       </a>
       <p className="whatsapp-payment-hint">
-        Format disalin saat grup dibuka. Tempel pada caption foto sebelum mengirim.
+        Chat diarahkan ke WhatsApp pribadi <strong>{WHATSAPP_PRIVATE_DISPLAY}</strong>. Lampirkan foto bukti transfer dan tempel format 4 baris di atas sebagai caption foto sebelum mengirim.
       </p>
     </div>
   );
