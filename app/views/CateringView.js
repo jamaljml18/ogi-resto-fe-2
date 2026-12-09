@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useRouter } from 'next/navigation';
 import TabletopBackdrop from './TabletopBackdrop';
 import FloatingLeavesOverlay from './FloatingLeavesOverlay';
 import OgiLogo from './OgiLogo';
@@ -22,7 +23,8 @@ import CustomerOrderHistoryView from './CustomerOrderHistoryView';
 import ServerHandTicketStage from './ServerHandTicketStage';
 
 
-export default function CateringView({presenter, showWelcome = true}) {
+export default function CateringView({presenter, showWelcome = true, adminStandalone = false}) {
+  const router = useRouter();
   const [activeView, setActiveView] = useState('menu'); // 'menu' | 'history'
   const [paperTurn, setPaperTurn] = useState('idle');
   const [turnSeq, setTurnSeq] = useState(0);
@@ -96,6 +98,37 @@ export default function CateringView({presenter, showWelcome = true}) {
   const customerAuth = presenter.customerAuth;
   const authStatus = customerAuth?.status || 'disabled';
   const showAuthGate = showWelcome && customerAuth?.authEnabled && authStatus !== 'ready';
+
+  if (adminStandalone) {
+    const handleExitAdminRoute = () => {
+      router.replace('/');
+    };
+
+    return (
+      <main className="dining-table-surface customer-auth-table-shell admin-ogi-shell">
+        <TabletopBackdrop />
+        <AdminModalView
+          {...presenter}
+          standalone
+          onClose={handleExitAdminRoute}
+          isOpen={true}
+          onAdminLogin={presenter.handleAdminLogin}
+          onAdminLogout={presenter.handleAdminLogout}
+          onSaveSchedules={presenter.handleSaveSchedules}
+          onToggleMenuDayAvailability={presenter.toggleMenuDayAvailability}
+          onBulkToggleDay={presenter.handleBulkToggleDay}
+          onAddNewMenu={presenter.handleAddNewMenu}
+          onOpenEditModal={presenter.handleOpenEditModal}
+          onSaveEditedMenu={presenter.handleSaveEditedMenu}
+          onDeleteMenu={presenter.handleDeleteMenu}
+          onResetOrdersFilter={presenter.handleResetOrdersFilter}
+          onExportCsv={presenter.handleExportCsv}
+          onExportKasbonCsv={presenter.handleExportKasbonCsv}
+          onToggleKasbonPayment={presenter.handleToggleKasbonPayment}
+        />
+      </main>
+    );
+  }
 
   if (showAuthGate) {
     return (

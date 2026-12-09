@@ -4,6 +4,7 @@ import OgiLogo from '../OgiLogo';
 
 export default function AdminLoginView({
   onClose,
+  standalone = false,
   adminLoginForm,
   setAdminLoginForm,
   adminLoginError,
@@ -12,7 +13,10 @@ export default function AdminLoginView({
   onAdminLogin
 }) {
   return (
-    <div className="admin-login-backdrop" onClick={onClose}>
+    <div
+      className={`admin-login-backdrop${standalone ? ' is-standalone' : ''}`}
+      onClick={standalone ? undefined : onClose}
+    >
       <div
         className="admin-login-card"
         role="dialog"
@@ -26,7 +30,8 @@ export default function AdminLoginView({
             className="admin-login-close"
             onClick={onClose}
             type="button"
-            aria-label="Tutup form login admin"
+            aria-label={standalone ? 'Kembali ke halaman login pelanggan' : 'Tutup form login admin'}
+            title={standalone ? 'Kembali ke halaman login pelanggan' : 'Tutup form login admin'}
           >
             ×
           </button>
@@ -133,7 +138,7 @@ export default function AdminLoginView({
               className="btn-secondary admin-login-cancel"
               onClick={onClose}
             >
-              Batal
+              {standalone ? 'Ke Login' : 'Batal'}
             </button>
             <button
               type="submit"

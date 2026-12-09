@@ -14475,6 +14475,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .history-page-header {
@@ -14482,14 +14484,15 @@ body {
   align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 16px;
-  padding-bottom: 14px;
+  gap: 14px 18px;
+  padding-bottom: 15px;
   border-bottom: 1px dashed #e5dac9;
+  min-width: 0;
 }
 
 .history-page-head-copy {
-  flex: 1;
-  min-width: 220px;
+  flex: 1 1 300px;
+  min-width: 0;
 }
 
 .history-page-eyebrow {
@@ -14499,10 +14502,11 @@ body {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #93734a;
+  line-height: 1.4;
 }
 
 .history-page-title {
-  margin: 4px 0 4px;
+  margin: 4px 0 5px;
   font-family: var(--font-serif);
   font-size: 23px;
   font-weight: 600;
@@ -14513,8 +14517,9 @@ body {
 .history-page-subtitle {
   margin: 0;
   font-size: 12.5px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: #756558;
+  max-width: 56ch;
 }
 
 .history-page-controls {
@@ -14522,14 +14527,16 @@ body {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .history-back-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  height: 36px;
-  padding: 0 14px;
+  height: 38px;
+  padding: 0 15px;
   border-radius: 999px;
   border: 1px solid rgba(226, 189, 120, 0.45);
   background: linear-gradient(135deg, #8b2840 0%, #68172b 100%);
@@ -14537,6 +14544,7 @@ body {
   font-family: var(--font-sans);
   font-size: 12.2px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(104, 23, 43, 0.22);
   transition: transform 0.16s ease, filter 0.16s ease;
@@ -14550,9 +14558,10 @@ body {
 .history-refresh-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 13px;
+  height: 38px;
+  padding: 0 14px;
   border-radius: 999px;
   border: 1px solid #dfd1bc;
   background: #fffdf9;
@@ -14560,6 +14569,7 @@ body {
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
@@ -15156,6 +15166,72 @@ body {
 @media (max-width: 767px) {
   .history-page-section {
     padding: 16px 14px 28px;
+    gap: 14px;
+  }
+
+  .history-page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+    padding-bottom: 14px;
+  }
+
+  .history-page-head-copy {
+    flex: none;
+    width: 100%;
+  }
+
+  .history-page-title {
+    font-size: 21px;
+  }
+
+  .history-page-subtitle {
+    font-size: 12.2px;
+    max-width: none;
+  }
+
+  .history-page-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .history-back-btn,
+  .history-refresh-btn {
+    height: 40px;
+    width: 100%;
+    padding: 0 14px;
+  }
+
+  .history-period-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 11px;
+    padding: 12px 13px;
+  }
+
+  .history-period-selects {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 9px;
+    width: 100%;
+  }
+
+  .history-select-group {
+    min-width: 0;
+  }
+
+  .history-select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .history-legend {
+    padding-top: 9px;
+    padding-bottom: 0;
+    border-top: 1px dashed #e2d5c1;
+    gap: 8px 14px;
   }
 
   .history-kpi-grid {
@@ -15163,15 +15239,103 @@ body {
     gap: 10px;
   }
 
+  .history-kpi-card {
+    padding: 13px 14px;
+  }
+
+  .history-kpi-value {
+    font-size: 20px;
+  }
+
+  .history-matrix-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 13px;
+  }
+
+  .history-compact-toggle {
+    width: 100%;
+    text-align: center;
+    padding: 7px 12px;
+  }
+
+  .history-tx-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .history-tx-title-wrap h3 {
+    font-size: 16.5px;
+  }
+
+  .history-filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .history-filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .history-filter-pill {
+    flex-shrink: 0;
+    padding: 6px 12px;
+  }
+
   .history-tx-list {
     grid-template-columns: 1fr;
   }
 
-  .history-page-title {
-    font-size: 20px;
+  .history-tx-top {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+}
+
+@media (max-width: 360px) {
+  .history-page-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   STANDALONE /ogi ADMIN ROUTE — DINING TABLE STAGE (NO MENU BOOK BEHIND)
+   ========================================================================== */
+.admin-ogi-shell {
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.admin-login-backdrop.is-standalone {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: calc(100dvh - 48px);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  z-index: 2;
+  padding: 0;
+}
+
+.admin-portal-overlay.is-standalone {
+  background: rgba(34, 18, 12, 0.24);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+@media (max-width: 767px) {
+  .admin-ogi-shell {
+    padding: 16px 12px;
   }
 
-  .history-select {
-    min-width: 128px;
+  .admin-login-backdrop.is-standalone {
+    min-height: calc(100dvh - 32px);
   }
 }

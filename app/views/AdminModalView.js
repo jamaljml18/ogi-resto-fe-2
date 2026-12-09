@@ -17,6 +17,7 @@ export default function AdminModalView(props) {
   const {
     isOpen,
     onClose,
+    standalone = false,
     isAdminLoggedIn,
     clockTime,
     onAdminLogout,
@@ -49,10 +50,10 @@ export default function AdminModalView(props) {
 
       {/* LOGIN MODAL (JIKA BELUM LOGIN) */}
       {!isAdminLoggedIn ? (
-        <AdminLoginView {...props} />
+        <AdminLoginView {...props} standalone={standalone} />
       ) : (
         /* WORKSPACE PANEL ADMIN (JIKA SUDAH LOGIN) */
-        <div className="admin-portal-overlay">
+        <div className={`admin-portal-overlay${standalone ? ' is-standalone' : ''}`}>
           <div ref={portal} className="admin-portal-window">
             {/* EXECUTIVE HERITAGE TOP NAVIGATION HEADER */}
             <header className="admin-top-header">
@@ -108,9 +109,9 @@ export default function AdminModalView(props) {
                 <button
                   type="button"
                   className="admin-btn-close"
-                  onClick={onClose}
-                  title="Tutup Panel Admin"
-                  aria-label="Tutup Panel Admin"
+                  onClick={standalone ? onAdminLogout : onClose}
+                  title={standalone ? 'Keluar ke Halaman Login Admin' : 'Tutup Panel Admin'}
+                  aria-label={standalone ? 'Keluar ke Halaman Login Admin' : 'Tutup Panel Admin'}
                 >
                   ×
                 </button>
