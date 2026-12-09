@@ -134,3 +134,27 @@ test('The admin entry does not restore the customer payment blocker',async t=>{
   assert.equal(p.pendingOrder,null);assert.equal(p.paymentInstructionsOpen,false);
   assert.equal(app.storage.size,1);
 });
+
+
+test('Pending orders stay scoped to their owner across account switches', async t => {
+  const app=await harness('usePendingPaymentPresenter.js','usePendingPaymentPresenter',{
+    orderModel:{paymentStatus:async number=>({order_number:number,status:'waiting'})}
+  },{restore:true,authEnabled:true,customerId:'A'});
+  t.after(()=>app.close());
+  let p=app.render();await flush();p=app.render();
+  p.trackWaitingOrder({...order,customer_id:'A'});p=app.render();
+  assert.ok(p.pendingOrder);assert.ok(app.storage.has('ogi_waiting_payment:A'));
+  p=app.render({restore:true,authEnabled:true,customerId:'B'});await flush();p=app.render();
+  assert.equal(p.pendingOrder,null);assert.equal(p.paymentInstructionsOpen,false);
+  p=app.render({restore:true,authEnabled:true,customerId:'A'});await flush();p=app.render();
+  assert.equal(p.pendingOrder.customer_id,'A');
+});
+
+test('Unowned legacy browser data is not claimed by a logged-in customer', async t => {
+  const app=await harness('usePendingPaymentPresenter.js','usePendingPaymentPresenter',{
+    orderModel:{paymentStatus:async()=>{throw Error('must not poll');}}
+  },{restore:true,authEnabled:true,customerId:'A'});
+  t.after(()=>app.close());app.storage.set('ogi_waiting_payment',JSON.stringify(order));
+  app.render();await flush();const p=app.render();
+  assert.equal(p.pendingOrder,null);assert.ok(app.storage.has('ogi_waiting_payment'));
+});

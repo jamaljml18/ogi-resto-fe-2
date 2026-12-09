@@ -139,7 +139,7 @@ export function useCateringPresenter({ initialAdminOpen = false } = {}) {
   const [catalogDay,setCatalogDay] = useState('');
   const catalogReady = Boolean(activeSelectedDay) && catalogDay === activeSelectedDay;
   const customerAuth = useCustomerAuthPresenter({ bypassGate: initialAdminOpen });
-  const pendingPayment = usePendingPaymentPresenter({ restore: !initialAdminOpen });
+  const pendingPayment = usePendingPaymentPresenter({ restore: !initialAdminOpen, customerId: customerAuth.customer?.id || null, authEnabled: customerAuth.authEnabled });
   const customer = useCustomerOrderPresenter({
     menus,
     catalogReady,

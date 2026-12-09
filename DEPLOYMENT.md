@@ -148,3 +148,8 @@ npm.cmd run build
 - [Deploy static Next.js di Cloudflare Pages](https://developers.cloudflare.com/pages/framework-guides/nextjs/deploy-a-static-nextjs-site/)
 - [Next.js Static Exports](https://nextjs.org/docs/app/guides/static-exports)
 - [Supabase Auth Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+
+
+## Prasyarat perbaikan v6 Desember 2026
+
+Terapkan migrasi backend 013 setelah 009?012 sebelum menjalankan frontend/backend terbaru. Checkout pelanggan memakai sesi yang diperbarui otomatis; pesanan tertunda dipisahkan per customer_id. Data browser lama tanpa pemilik tidak otomatis dikaitkan ke akun login. Jalankan npm.cmd test, npm.cmd run lint, dan npm.cmd run build sebelum unggah hasil out/. Detail transisi dan UAT: ../docs/PANDUAN_OPERASIONAL_V6.md bagian 8.

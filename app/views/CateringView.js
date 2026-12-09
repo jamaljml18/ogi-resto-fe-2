@@ -122,6 +122,7 @@ export default function CateringView({presenter, showWelcome = true}) {
             </div>
           </ServerHandTicketStage>
         )}
+        {authStatus === 'error' && (<div role="alert" className="customer-auth-card"><p>{customerAuth.sessionNotice}</p><button type="button" onClick={() => customerAuth.reloadSession()}>Coba kembali</button></div>)}
         {authStatus === 'unauthenticated' && (
           <CustomerAuthView
             introFinished={arrived}

@@ -9,13 +9,26 @@ export function queryString(filters = {}) {
   }
   return params.size ? '?' + params : '';
 }
-async function responseFor(endpoint, { token, body, signal, ...options } = {}) {
+let resolveCustomerToken;
+export function configureCustomerTransport(resolver) { resolveCustomerToken = resolver; }
+async function responseFor(endpoint, { token, customer = false, body, signal, ...options } = {}) {
+  if (customer && resolveCustomerToken) token = await resolveCustomerToken(token);
+
   const headers = new Headers(options.headers);
   if (token) headers.set('Authorization', 'Bearer ' + token);
   if (body !== undefined) headers.set('Content-Type','application/json');
-  const response = await fetch(API_URL + endpoint, {
+  let response = await fetch(API_URL + endpoint, {
     ...options, headers, body: body === undefined ? undefined : JSON.stringify(body), signal
   });
+  // A 401 from the customer extractor occurs before a handler mutates data.
+  // Never retry timeouts/network errors or arbitrary server failures.
+  if (response.status === 401 && customer && resolveCustomerToken) {
+    token = await resolveCustomerToken(token, true);
+    headers.set('Authorization', 'Bearer ' + token);
+    response = await fetch(API_URL + endpoint, {
+      ...options, headers, body: body === undefined ? undefined : JSON.stringify(body), signal
+    });
+  }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     throw new ApiError(data.error || data.message || 'Permintaan gagal (HTTP ' + response.status + ')', response.status);

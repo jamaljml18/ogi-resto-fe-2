@@ -1,6 +1,6 @@
 'use client';
 
-import { apiRequest } from './apiClient';
+import { apiRequest, configureCustomerTransport } from './apiClient';
 
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const SUPABASE_ANON_KEY = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
@@ -8,6 +8,20 @@ const SESSION_KEY = 'ogi_customer_auth_session';
 const PKCE_VERIFIER_KEY = 'ogi_oauth_pkce_verifier';
 const PKCE_TTL_MS = 15 * 60 * 1000;
 const inFlightPkceByCode = new Map();
+let refreshFlight = null;
+const knownTokens = new Set();
+export const CUSTOMER_SESSION_KEY = SESSION_KEY;
+export const CUSTOMER_SESSION_EVENT = 'ogi-customer-session';
+function sessionError(message = 'Sesi login telah berakhir. Silakan login kembali.') {
+  return Object.assign(new Error(message), { status: 401 });
+}
+function announceSession() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(CUSTOMER_SESSION_EVENT));
+}
+export function tokenSubject(token) {
+  try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; }
+  catch { return ''; }
+}
 
 function savePkceVerifier(verifier) {
   if (typeof window === 'undefined') return;
@@ -117,6 +131,12 @@ export function saveCustomerSession(session) {
       localStorage.removeItem(SESSION_KEY);
       return;
     }
+    const previous = getStoredCustomerSession();
+    const sameAccount = previous?.access_token === session.access_token ||
+      (tokenSubject(previous?.access_token || '') && tokenSubject(previous.access_token) === tokenSubject(session.access_token));
+    if (!sameAccount) knownTokens.clear();
+    if (previous?.access_token && sameAccount) knownTokens.add(previous.access_token);
+    knownTokens.add(session.access_token);
     const expiresAt =
       session.expires_at ||
       Math.floor(Date.now() / 1000) + Number(session.expires_in || 3600);
@@ -129,6 +149,7 @@ export function saveCustomerSession(session) {
         user: session.user || null
       })
     );
+    announceSession();
   } catch {}
 }
 
@@ -137,6 +158,8 @@ export function clearCustomerSession() {
   try {
     localStorage.removeItem(SESSION_KEY);
   } catch {}
+  knownTokens.clear();
+  announceSession();
   clearPkceVerifier();
 }
 
@@ -169,7 +192,7 @@ export const customerAuthModel = {
       code_challenge: challenge,
       code_challenge_method: 's256'
     });
-    window.location.href = `${SUPABASE_URL}/auth/v1/authorize?${params.toString()}`;
+    window.location.assign(new URL(`/auth/v1/authorize?${params.toString()}`, SUPABASE_URL).href);
   },
 
   async completeOAuthCallback(urlString) {
@@ -338,19 +361,38 @@ export const customerAuthModel = {
   },
 
   async refreshSession(refreshToken) {
-    if (!isSupabaseAuthConfigured() || !refreshToken) return null;
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({ refresh_token: refreshToken })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.access_token) {
-      clearCustomerSession();
-      return null;
-    }
-    saveCustomerSession(data);
-    return data;
+    const before = getStoredCustomerSession();
+    if (!before || !refreshToken || before.refresh_token !== refreshToken) return null;
+    if (refreshFlight?.refreshToken === refreshToken) return refreshFlight.promise;
+    const promise = (async () => {
+      const perform = async () => {
+        const current = getStoredCustomerSession();
+        if (!current) return null;
+        if (current.access_token !== before.access_token || current.refresh_token !== refreshToken) {
+          return tokenSubject(current.access_token) === tokenSubject(before.access_token) ? current : null;
+        }
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST', headers: authHeaders(), body: JSON.stringify({ refresh_token: refreshToken })
+        });
+        const data = await res.json().catch(() => ({}));
+        const after = getStoredCustomerSession();
+        if (!after || after.access_token !== before.access_token || after.refresh_token !== refreshToken) return null;
+        if (!res.ok || !data.access_token) {
+          if ([400, 401, 403].includes(res.status)) { clearCustomerSession(); return null; }
+          throw Object.assign(new Error('Layanan sesi sementara tidak tersedia. Coba kembali.'), { status: 503 });
+        }
+        saveCustomerSession(data);
+        return getStoredCustomerSession();
+      };
+      // Serialize rotation between tabs as well as simultaneous requests in this tab.
+      if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+        return navigator.locks.request('ogi-customer-refresh', perform);
+      }
+      return perform();
+    })();
+    refreshFlight = { refreshToken, promise };
+    try { return await promise; }
+    finally { if (refreshFlight?.promise === promise) refreshFlight = null; }
   },
 
   async logout() {
@@ -364,3 +406,24 @@ export const customerAuthModel = {
     }
   }
 };
+
+
+export async function resolveCustomerAccessToken(requestToken, force = false) {
+  let session = getStoredCustomerSession();
+  if (!session?.access_token) throw sessionError();
+  if (requestToken && requestToken !== session.access_token && !knownTokens.has(requestToken)) {
+    // A previous account's in-flight request must never be sent as the new account.
+    const sub = tokenSubject(requestToken);
+    if (!sub || sub !== tokenSubject(session.access_token)) throw sessionError('Akun telah berubah. Ulangi tindakan Anda.');
+  }
+  const expired = Number(session.expires_at || 0) <= Math.floor(Date.now() / 1000) + 45;
+  if ((force || expired) && session.refresh_token) {
+    session = await customerAuthModel.refreshSession(session.refresh_token);
+    if (!session?.access_token) throw sessionError();
+  } else if (force || expired) {
+    clearCustomerSession();
+    throw sessionError();
+  }
+  return session.access_token;
+}
+configureCustomerTransport(resolveCustomerAccessToken);

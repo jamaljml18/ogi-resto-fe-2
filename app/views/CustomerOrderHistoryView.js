@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { summarizeKasbonPeriod } from '../models/customerHistoryModel';
 import { customerModel } from '../models/customerModel';
 import { formatRupiah } from '../models/initialData';
 
@@ -167,13 +168,7 @@ export default function CustomerOrderHistoryView({
     let waitingCount = 0;
     const txList = [];
 
-    // Status lunas kasbon periode ini
-    const matchingKasbonPayments = bundle.kasbon_payments.filter(
-      (kp) => String(kp?.period_month || '') === periodStr
-    );
-    const paidRecord = matchingKasbonPayments.find((kp) => kp?.is_paid === true) || null;
-    const isKasbonPaid = Boolean(paidRecord);
-    const kasbonPaidAt = paidRecord?.paid_at || null;
+    const { isKasbonPaid, isKasbonPartiallyPaid, kasbonPaidAt, unpaidKasbon } = summarizeKasbonPeriod(bundle.orders, periodStr);
 
     for (const order of bundle.orders) {
       const parts = extractDateParts(order);
@@ -216,11 +211,11 @@ export default function CustomerOrderHistoryView({
         paymentMethod: isKasbon ? 'Kasbon' : 'Cash / Transfer',
         kind: isKasbon ? 'kasbon' : 'cash',
         statusLabel: isKasbon
-          ? isKasbonPaid
+          ? order.kasbon_is_paid === true
             ? 'Kasbon Lunas'
             : 'Kasbon Belum Bayar'
           : 'Sudah Bayar',
-        statusTone: isKasbon ? (isKasbonPaid ? 'paid' : 'unpaid') : 'cash'
+        statusTone: isKasbon ? (order.kasbon_is_paid === true ? 'paid' : 'unpaid') : 'cash'
       });
     }
 
@@ -279,6 +274,8 @@ export default function CustomerOrderHistoryView({
       cashPaidCount,
       waitingCount,
       isKasbonPaid,
+      isKasbonPartiallyPaid,
+      unpaidKasbon,
       kasbonPaidAt,
       txList
     };
@@ -413,7 +410,7 @@ export default function CustomerOrderHistoryView({
               <span className={`history-status-pill ${periodSummary.isKasbonPaid ? 'is-paid' : 'is-unpaid'}`}>
                 {periodSummary.isKasbonPaid
                   ? `Sudah Bayar${periodSummary.kasbonPaidAt ? ` · ${new Date(periodSummary.kasbonPaidAt).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta' })}` : ''}`
-                  : 'Belum Bayar'}
+                  : periodSummary.isKasbonPartiallyPaid ? 'Sebagian Lunas' : 'Belum Bayar'}
               </span>
             ) : (
               <span className="history-status-pill is-neutral">Tidak ada kasbon</span>
@@ -489,7 +486,8 @@ export default function CustomerOrderHistoryView({
                   {periodSummary.totalKasbon > 0 ? (
                     <div className={`history-kasbon-box${periodSummary.isKasbonPaid ? ' is-paid' : ''}`}>
                       <strong>{formatRupiah(periodSummary.totalKasbon)}</strong>
-                      <span>{periodSummary.isKasbonPaid ? 'Kasbon Lunas' : 'Tagihan Kasbon'}</span>
+                      <span>{periodSummary.isKasbonPaid ? 'Kasbon Lunas' : periodSummary.isKasbonPartiallyPaid ? 'Kasbon Sebagian Lunas' : 'Tagihan Kasbon'}</span>
+                      {periodSummary.isKasbonPartiallyPaid && <small>Sisa tagihan: {formatRupiah(periodSummary.unpaidKasbon)}</small>}
                     </div>
                   ) : (
                     <span className="history-empty-badge">Tidak ada kasbon</span>
@@ -503,7 +501,7 @@ export default function CustomerOrderHistoryView({
                     <div className="history-status-cell">
                       <span className={`history-status-dot ${periodSummary.isKasbonPaid ? 'is-paid' : 'is-unpaid'}`} />
                       <div>
-                        <strong>{periodSummary.isKasbonPaid ? 'Sudah bayar' : 'Belum bayar'}</strong>
+                        <strong>{periodSummary.isKasbonPaid ? 'Sudah bayar' : periodSummary.isKasbonPartiallyPaid ? 'Sebagian lunas' : 'Belum bayar'}</strong>
                         {periodSummary.isKasbonPaid && periodSummary.kasbonPaidAt && (
                           <small>
                             {new Date(periodSummary.kasbonPaidAt).toLocaleDateString('id-ID', {

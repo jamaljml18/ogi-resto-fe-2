@@ -1,8 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   clearCustomerSession,
+  CUSTOMER_SESSION_KEY,
+  CUSTOMER_SESSION_EVENT,
+  resolveCustomerAccessToken,
+  tokenSubject,
   customerAuthModel,
   getStoredCustomerSession,
   isCustomerAuthEnabled
@@ -11,6 +15,8 @@ import { customerModel } from '../models/customerModel';
 
 export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
   const authEnabled = !bypassGate && isCustomerAuthEnabled();
+  const generation = useRef(0);
+  const sessionSubject = useRef(tokenSubject(getStoredCustomerSession()?.access_token || ''));
   const [status, setStatus] = useState(authEnabled ? 'checking' : 'disabled');
   const [sessionToken, setSessionToken] = useState('');
   const [customer, setCustomer] = useState(null);
@@ -43,8 +49,9 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
       }
     }
 
+    const requestGeneration = ++generation.current;
     setStatus('checking');
-    let session = explicitToken
+    const session = explicitToken
       ? { access_token: explicitToken }
       : getStoredCustomerSession();
 
@@ -55,53 +62,25 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
       return;
     }
 
-    // Refresh otomatis jika token hampir/sudah kedaluwarsa dan refresh_token tersedia
-    const nowSec = Math.floor(Date.now() / 1000);
-    if (session.expires_at && session.expires_at <= nowSec + 45 && session.refresh_token) {
-      const refreshed = await customerAuthModel.refreshSession(session.refresh_token);
-      if (!refreshed?.access_token) {
-        setCustomer(null);
-        setSessionToken('');
-        setSessionNotice('Sesi login Anda telah berakhir. Silakan login kembali.');
-        setStatus('unauthenticated');
-        return;
-      }
-      session = refreshed;
-    }
-
     try {
-      const me = await customerModel.getMe(session.access_token);
-      setSessionToken(session.access_token);
+      const token = await resolveCustomerAccessToken(session.access_token);
+      const me = await customerModel.getMe(token);
+      if (requestGeneration !== generation.current || !getStoredCustomerSession()) return;
+      setSessionToken(getStoredCustomerSession().access_token);
       setCustomer(me.customer || null);
       setAuthMeta(me.auth || null);
       setDivisions(Array.isArray(me.divisions) ? me.divisions : []);
       setSessionNotice('');
       setStatus(me.profile_completed ? 'ready' : 'incomplete_profile');
     } catch (err) {
-      if (err?.status === 401 && session.refresh_token) {
-        const refreshed = await customerAuthModel.refreshSession(session.refresh_token);
-        if (refreshed?.access_token) {
-          try {
-            const meRetry = await customerModel.getMe(refreshed.access_token);
-            setSessionToken(refreshed.access_token);
-            setCustomer(meRetry.customer || null);
-            setAuthMeta(meRetry.auth || null);
-            setDivisions(Array.isArray(meRetry.divisions) ? meRetry.divisions : []);
-            setSessionNotice('');
-            setStatus(meRetry.profile_completed ? 'ready' : 'incomplete_profile');
-            return;
-          } catch {}
-        }
+      if (requestGeneration !== generation.current) return;
+      if (err?.status === 401 || err?.status === 403) {
+        clearCustomerSession(); setCustomer(null); setSessionToken('');
+        setSessionNotice(err.message); setStatus('unauthenticated');
+      } else {
+        setSessionNotice('Koneksi akun sementara bermasalah. Silakan coba kembali.');
+        setStatus('error');
       }
-      clearCustomerSession();
-      setCustomer(null);
-      setSessionToken('');
-      setSessionNotice(
-        err?.status === 403
-          ? err.message
-          : 'Sesi login Anda tidak valid atau telah kedaluwarsa. Silakan login kembali.'
-      );
-      setStatus('unauthenticated');
     }
   }, [authEnabled]);
 
@@ -113,6 +92,39 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
   }, [loadSessionAndProfile]);
 
   useEffect(() => {
+    if (!authEnabled) return;
+    const changed = (event) => {
+      if (event.type === 'storage' && event.key !== CUSTOMER_SESSION_KEY && event.key !== null) return;
+      const current = getStoredCustomerSession();
+      if (!current) {
+        generation.current += 1; sessionSubject.current = '';
+        setCustomer(null); setAuthMeta(null); setSessionToken('');
+        setProfileModalOpen(false); setStatus('unauthenticated');
+      } else if (tokenSubject(current.access_token) !== sessionSubject.current) {
+        sessionSubject.current = tokenSubject(current.access_token);
+        generation.current += 1;
+        setCustomer(null); setAuthMeta(null); setProfileModalOpen(false);
+        void loadSessionAndProfile();
+      } else if (event.type === 'storage') {
+        void loadSessionAndProfile();
+      } else {
+        setSessionToken(current.access_token);
+      }
+    };
+    const timer = setInterval(() => {
+      if (getStoredCustomerSession()) void resolveCustomerAccessToken().catch(() => {});
+    }, 30000);
+    window.addEventListener('storage', changed);
+    window.addEventListener(CUSTOMER_SESSION_EVENT, changed);
+    return () => {
+      generation.current += 1;
+      clearInterval(timer);
+      window.removeEventListener('storage', changed);
+      window.removeEventListener(CUSTOMER_SESSION_EVENT, changed);
+    };
+  }, [authEnabled, loadSessionAndProfile]);
+
+  useEffect(() => {
     if (!profileToast) return;
     const timer = setTimeout(() => setProfileToast(null), 4500);
     return () => clearTimeout(timer);
@@ -122,7 +134,9 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
     async (payload) => {
       if (!sessionToken) throw new Error('Sesi login tidak ditemukan.');
       const isInitial = payload?.change_type === 'initial';
+      const requestGeneration = generation.current;
       const res = await customerModel.updateProfile(sessionToken, payload);
+      if (requestGeneration !== generation.current) return;
       setCustomer(res.customer || null);
       setStatus('ready');
       setProfileModalOpen(false);
@@ -143,13 +157,15 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
   }, []);
 
   const handleLogout = useCallback(async () => {
-    await customerAuthModel.logout();
+    generation.current += 1;
+    const loggingOut = customerAuthModel.logout();
     setCustomer(null);
     setAuthMeta(null);
     setSessionToken('');
     setProfileModalOpen(false);
     setSessionNotice('Anda telah keluar dari akun.');
     setStatus(authEnabled ? 'unauthenticated' : 'disabled');
+    await loggingOut;
   }, [authEnabled]);
 
   return {

@@ -12,6 +12,7 @@ const schedule={orderMode:'today',todayName:'Selasa',tomorrowName:'Rabu',customD
 function presenter(submitOrder,props={}) {
   const slots=[];let index=0;
   const context={crypto:webcrypto,orderModel:{submitOrder},summarizeCart,
+    useEffect:()=>{},
     useMemo:callback=>callback(),
     useState:initial=>{
       const slot=index++;

@@ -1,5 +1,5 @@
 'use client';
-import {useState,useMemo,useRef} from 'react';
+import {useState,useMemo,useRef,useEffect} from 'react';
 import {orderModel} from '../models/orderModel';
 import {summarizeCart} from '../models/cartModel';
 export function useCustomerOrderPresenter({
@@ -17,6 +17,9 @@ export function useCustomerOrderPresenter({
   const submitting = useRef(false);
   const checkoutAttempt = useRef(null);
   const attributionRef = useRef({});
+  const accountRef = useRef(customerProfile?.id || null);
+  const activeAccount = customerProfile?.id || null;
+  const [accountOwner, setAccountOwner] = useState(activeAccount);
   // Keranjang
   const [cart, setCart] = useState({});
 
@@ -35,6 +38,18 @@ export function useCustomerOrderPresenter({
     notes: '',
     paymentMethod: 'Cash'
   });
+
+  if (accountOwner !== activeAccount) {
+    setAccountOwner(activeAccount);
+    setCart({});
+    setFormData({ userName: '', company: 'PT BMT', division: '', location: '', notes: '', paymentMethod: 'Cash' });
+    setShowCheckoutModal(false); setShowSuccessModal(false); setLastSubmittedOrder(null); setCheckoutError('');
+  }
+  useEffect(() => {
+    accountRef.current = activeAccount;
+    attributionRef.current = {}; checkoutAttempt.current = null;
+    return () => { accountRef.current = undefined; };
+  }, [activeAccount]);
 
   const effectiveFormData = useMemo(
     () =>
@@ -72,12 +87,13 @@ export function useCustomerOrderPresenter({
         next[id] -= 1;
       } else {
         delete next[id];
+        delete attributionRef.current[id];
       }
       return next;
     });
   };
 
-  const handleClearCart = () => setCart({});
+  const handleClearCart = () => { setCart({}); attributionRef.current = {}; };
 
   const cartSummary = useMemo(() => catalogReady
     ? summarizeCart(cart,menus) : {itemsList:[],totalItems:0,totalPrice:0},[cart,menus,catalogReady]);
@@ -139,11 +155,13 @@ export function useCustomerOrderPresenter({
     }
     if (checkoutAttempt.current.token) payload.paymentToken = checkoutAttempt.current.token;
 
+    const submittingAccount = activeAccount;
     try {
       const resData = await orderModel.submitOrder(
         payload,
         customerToken ? { token: customerToken } : undefined
       );
+      if (accountRef.current !== submittingAccount) return;
       if (!resData.success || !resData.order) throw new Error('Konfirmasi pesanan dari server tidak valid.');
       if (resData.order.payment_status === 'waiting') onWaitingOrder?.(resData.order);
       checkoutAttempt.current = null;
@@ -153,6 +171,7 @@ export function useCustomerOrderPresenter({
       setShowSuccessModal(true);
       setCart({});
     } catch(error) {
+      if (accountRef.current !== submittingAccount) return;
       setCheckoutError(error.message || 'Pesanan belum tersimpan. Silakan coba kembali.');
     } finally {
       submitting.current = false;
