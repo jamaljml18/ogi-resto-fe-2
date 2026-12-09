@@ -14350,10 +14350,10 @@ body {
    ========================================================================== */
 .ogi-toast-host {
   position: fixed;
-  top: 20px;
-  right: 20px;
+  bottom: 24px;
+  right: 24px;
   z-index: 1600;
-  width: min(370px, calc(100vw - 28px));
+  width: min(370px, calc(100vw - 32px));
   pointer-events: none;
 }
 
@@ -14364,15 +14364,15 @@ body {
   display: flex;
   align-items: flex-start;
   gap: 11px;
-  padding: 13px 14px 14px;
+  padding: 13px 15px 15px;
   border-radius: 15px;
-  background: linear-gradient(145deg, #fffdf7 0%, #f7edd9 100%);
-  border: 1px solid #d9be8d;
-  border-left: 4px solid #a9782e;
+  background: linear-gradient(125deg, #3c1420 0%, #7d253b 100%);
+  border: 1px solid rgba(232, 199, 138, 0.45);
+  color: #fffaf3;
   box-shadow:
-    0 16px 38px rgba(42, 20, 10, 0.22),
-    0 4px 10px rgba(42, 20, 10, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    0 18px 42px rgba(32, 11, 17, 0.36),
+    0 4px 12px rgba(32, 11, 17, 0.18),
+    inset 0 1px 0 rgba(255, 240, 210, 0.16);
   animation: ogi-toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -14383,7 +14383,7 @@ body {
   right: 0;
   bottom: 0;
   height: 2.5px;
-  background: linear-gradient(90deg, #8c2a41, #c69643);
+  background: linear-gradient(90deg, #d7a85b, #f3dcab);
   transform-origin: left center;
   animation: ogi-notice-countdown 4.5s linear forwards;
 }
@@ -14392,8 +14392,9 @@ body {
   width: 30px;
   height: 30px;
   border-radius: 10px;
-  background: rgba(169, 120, 46, 0.16);
-  color: #855918;
+  background: rgba(232, 199, 138, 0.18);
+  border: 1px solid rgba(232, 199, 138, 0.28);
+  color: #f3d69c;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14413,21 +14414,21 @@ body {
   font-family: var(--font-serif);
   font-size: 14.5px;
   font-weight: 600;
-  color: #2c1a15;
+  color: #fffaf3;
   line-height: 1.25;
 }
 
 .ogi-toast-sub {
   font-size: 12px;
   line-height: 1.42;
-  color: #665241;
+  color: rgba(255, 244, 230, 0.84);
 }
 
 .ogi-toast-close {
   appearance: none;
   border: none;
   background: transparent;
-  color: #8c735c;
+  color: rgba(255, 244, 230, 0.72);
   font-size: 18px;
   line-height: 1;
   padding: 2px 5px;
@@ -14438,14 +14439,14 @@ body {
 }
 
 .ogi-toast-close:hover {
-  color: #361b15;
-  background: rgba(120, 78, 36, 0.1);
+  color: #fffaf3;
+  background: rgba(255, 240, 210, 0.14);
 }
 
 @keyframes ogi-toast-in {
   from {
     opacity: 0;
-    transform: translate3d(0, -12px, 0) scale(0.97);
+    transform: translate3d(0, 14px, 0) scale(0.97);
   }
   to {
     opacity: 1;
@@ -14455,7 +14456,7 @@ body {
 
 @media (max-width: 520px) {
   .ogi-toast-host {
-    top: 14px;
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
     left: 14px;
     right: 14px;
     width: auto;
