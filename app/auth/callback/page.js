@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { customerAuthModel } from '../../models/customerAuthModel';
 import OgiLogo from '../../views/OgiLogo';
 import ServerHandTicketStage from '../../views/ServerHandTicketStage';
+import { queueFlashToast } from '../../views/OgiToastBanner';
 
 export default function AuthCallbackPage() {
   const [state, setState] = useState('processing');
@@ -16,6 +17,7 @@ export default function AuthCallbackPage() {
         await customerAuthModel.completeOAuthCallback(window.location.href);
         if (!active) return;
         setState('done');
+        queueFlashToast('🎉 Berhasil masuk ke akun Ogi Resto!');
         window.location.replace('/');
       } catch (err) {
         if (!active) return;

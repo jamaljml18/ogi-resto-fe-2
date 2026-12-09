@@ -8,7 +8,6 @@ import ServerHandTicketStage from './ServerHandTicketStage';
 const HAND_PRESENT_MS = 1200;
 const HAND_TAKE_MS = 780;
 const HAND_GOOGLE_TAKE_MS = 620;
-const NOTICE_AUTO_DISMISS_MS = 5000;
 
 function prefersReducedMotion() {
   return (
@@ -95,54 +94,24 @@ function EyeIcon({ open }) {
   );
 }
 
-function AuthNoticeBanner({ tone = 'info', message, onDismiss, autoDismiss = false }) {
+function AuthNoticeBanner({ tone = 'error', message, onDismiss }) {
   if (!message) return null;
-  const isLogout =
-    tone === 'info' && message.toLowerCase().includes('keluar dari akun');
 
   return (
     <div
-      className={`customer-auth-notice is-${tone}${isLogout ? ' is-logout' : ''}${autoDismiss ? ' is-auto-dismiss' : ''}`}
+      className={`customer-auth-notice is-${tone}`}
       role={tone === 'error' ? 'alert' : 'status'}
     >
       <span className="customer-auth-notice-icon" aria-hidden="true">
-        {tone === 'error' ? (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 8v4.5" />
-            <circle cx="12" cy="16" r="0.8" fill="currentColor" stroke="none" />
-          </svg>
-        ) : tone === 'success' ? (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="m8.5 12.2 2.3 2.3 4.8-5" />
-          </svg>
-        ) : isLogout ? (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <path d="m16 17 5-5-5-5" />
-            <path d="M21 12H9" />
-          </svg>
-        ) : (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 11v5" />
-            <circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none" />
-          </svg>
-        )}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v4.5" />
+          <circle cx="12" cy="16" r="0.8" fill="currentColor" stroke="none" />
+        </svg>
       </span>
 
       <div className="customer-auth-notice-copy">
-        {isLogout ? (
-          <>
-            <strong className="customer-auth-notice-title">Anda telah keluar dari akun</strong>
-            <span className="customer-auth-notice-sub">
-              Sesi ditutup dengan aman. Silakan masuk kembali kapan saja untuk memesan.
-            </span>
-          </>
-        ) : (
-          <span className="customer-auth-notice-text">{message}</span>
-        )}
+        <span className="customer-auth-notice-text">{message}</span>
       </div>
 
       {onDismiss && (
@@ -161,7 +130,7 @@ function AuthNoticeBanner({ tone = 'info', message, onDismiss, autoDismiss = fal
 
 export default function CustomerAuthView({
   introFinished = true,
-  sessionNotice,
+  onNotify,
   onAuthenticated
 }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
@@ -173,17 +142,12 @@ export default function CustomerAuthView({
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [dismissedNotice, setDismissedNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
   const [canResend, setCanResend] = useState(false);
   const [presentDone, setPresentDone] = useState(false);
   const [takingTicket, setTakingTicket] = useState(false);
   const configured = isSupabaseAuthConfigured();
-
-  const visibleSessionNotice =
-    sessionNotice && dismissedNotice !== sessionNotice ? sessionNotice : '';
 
   const ticketPhase = takingTicket
     ? 'taking'
@@ -200,25 +164,9 @@ export default function CustomerAuthView({
     return () => clearTimeout(timer);
   }, [ticketPhase]);
 
-  useEffect(() => {
-    if (!info) return;
-    const timer = setTimeout(() => setInfo(''), NOTICE_AUTO_DISMISS_MS);
-    return () => clearTimeout(timer);
-  }, [info]);
-
-  useEffect(() => {
-    if (!visibleSessionNotice) return;
-    const timer = setTimeout(
-      () => setDismissedNotice(visibleSessionNotice),
-      NOTICE_AUTO_DISMISS_MS
-    );
-    return () => clearTimeout(timer);
-  }, [visibleSessionNotice]);
-
   function switchMode(nextMode) {
     setMode(nextMode);
     setError('');
-    setInfo('');
     setCanResend(false);
   }
 
@@ -232,7 +180,6 @@ export default function CustomerAuthView({
 
   async function handleGoogle() {
     setError('');
-    setInfo('');
     setBusy(true);
     try {
       await takeTicketAndContinue(
@@ -249,7 +196,6 @@ export default function CustomerAuthView({
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
-    setInfo('');
     setCanResend(false);
 
     if (mode === 'forgot') {
@@ -279,7 +225,7 @@ export default function CustomerAuthView({
     try {
       if (mode === 'forgot') {
         await customerAuthModel.requestPasswordReset(email);
-        setInfo('Tautan reset password telah dikirim ke email Anda. Periksa kotak masuk atau folder spam.');
+        onNotify?.('✉️ Tautan reset password telah dikirim ke email Anda.');
         return;
       }
 
@@ -300,21 +246,21 @@ export default function CustomerAuthView({
           password
         });
         if (res.needsEmailVerification) {
-          setInfo(
-            'Pendaftaran berhasil! Kami telah mengirim tautan verifikasi ke email Anda. Verifikasi email terlebih dahulu sebelum masuk menggunakan email atau nama pengguna.'
-          );
+          onNotify?.('✉️ Pendaftaran berhasil! Periksa email Anda untuk verifikasi akun.');
           setCanResend(true);
           setIdentifier(username.trim() || email.trim());
           setMode('login');
           setPassword('');
           setConfirmPassword('');
         } else if (res.session?.access_token) {
+          onNotify?.('🎉 Akun berhasil dibuat! Selamat datang di Ogi Resto.');
           await takeTicketAndContinue(() => onAuthenticated(res.session.access_token));
         }
         return;
       }
 
       const session = await customerAuthModel.loginWithIdentifier(identifier, password);
+      onNotify?.('🎉 Berhasil masuk ke akun Ogi Resto!');
       await takeTicketAndContinue(() => onAuthenticated(session.access_token));
     } catch (err) {
       setTakingTicket(false);
@@ -338,7 +284,7 @@ export default function CustomerAuthView({
     setError('');
     try {
       await customerAuthModel.resendVerificationEmail(targetEmail);
-      setInfo('Email verifikasi berhasil dikirim ulang. Silakan periksa kotak masuk Anda.');
+      onNotify?.('✉️ Email verifikasi berhasil dikirim ulang. Periksa kotak masuk Anda.');
     } catch (err) {
       setError(err?.message || 'Gagal mengirim ulang email verifikasi.');
     } finally {
@@ -422,14 +368,7 @@ export default function CustomerAuthView({
               message="Konfigurasi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY belum diisi pada .env.local."
             />
           )}
-          <AuthNoticeBanner
-            tone="info"
-            message={visibleSessionNotice}
-            autoDismiss
-            onDismiss={() => setDismissedNotice(sessionNotice || '')}
-          />
           <AuthNoticeBanner tone="error" message={error} onDismiss={() => setError('')} />
-          <AuthNoticeBanner tone="success" message={info} autoDismiss onDismiss={() => setInfo('')} />
 
           {mode !== 'forgot' && (
             <>

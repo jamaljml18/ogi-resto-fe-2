@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { customerAuthModel } from '../../models/customerAuthModel';
 import OgiLogo from '../../views/OgiLogo';
 import ServerHandTicketStage from '../../views/ServerHandTicketStage';
+import OgiToastBanner, { queueFlashToast } from '../../views/OgiToastBanner';
 
 function LockIcon() {
   return (
@@ -40,7 +41,13 @@ export default function AuthResetPasswordPage() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [status, setStatus] = useState('checking');
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [toastMessage, setToastMessage] = useState('');
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = setTimeout(() => setToastMessage(''), 4000);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   useEffect(() => {
     let active = true;
@@ -111,7 +118,9 @@ export default function AuthResetPasswordPage() {
     setStatus('submitting');
     try {
       await customerAuthModel.updatePasswordWithToken(accessToken, password);
-      setMessage('Password baru berhasil disimpan! Anda sekarang bisa masuk menggunakan email / nama pengguna dan password baru ini.');
+      const savedMsg = '✨ Password baru berhasil disimpan! Silakan masuk dengan password baru Anda.';
+      setToastMessage(savedMsg);
+      queueFlashToast(savedMsg);
       setStatus('done');
     } catch (err) {
       setError(err?.message || 'Gagal memperbarui password.');
@@ -165,20 +174,12 @@ export default function AuthResetPasswordPage() {
               </div>
             </div>
           )}
-          {message && (
-            <div className="customer-auth-notice is-success" role="status">
-              <span className="customer-auth-notice-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="m8.5 12.2 2.3 2.3 4.8-5" />
-                </svg>
-              </span>
-              <div className="customer-auth-notice-copy">
-                <strong className="customer-auth-notice-title">Password Baru Tersimpan</strong>
-                <span className="customer-auth-notice-sub">{message}</span>
-              </div>
-            </div>
+          {status === 'done' && (
+            <p className="customer-auth-subtitle">
+              Password baru Anda telah tersimpan. Klik tombol di bawah untuk masuk ke Ogi Resto.
+            </p>
           )}
+          <OgiToastBanner message={toastMessage} />
 
           {status === 'ready' || status === 'submitting' ? (
             <form onSubmit={handleSubmit} className="customer-auth-form">

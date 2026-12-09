@@ -12,6 +12,7 @@ import {
   isCustomerAuthEnabled
 } from '../models/customerAuthModel';
 import { customerModel } from '../models/customerModel';
+import { consumeFlashToast } from '../views/OgiToastBanner';
 
 export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
   const authEnabled = !bypassGate && isCustomerAuthEnabled();
@@ -24,7 +25,33 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
   const [divisions, setDivisions] = useState([]);
   const [sessionNotice, setSessionNotice] = useState('');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const [profileToast, setProfileToast] = useState(null);
+  const [toastMessage, setToastMessage] = useState('');
+  const toastTimerRef = useRef(null);
+
+  const showToast = useCallback((msg) => {
+    if (!msg) return;
+    clearTimeout(toastTimerRef.current);
+    setToastMessage(String(msg));
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage('');
+    }, 4000);
+  }, []);
+
+  const clearToast = useCallback(() => {
+    clearTimeout(toastTimerRef.current);
+    setToastMessage('');
+  }, []);
+
+  useEffect(() => () => clearTimeout(toastTimerRef.current), []);
+
+  useEffect(() => {
+    const flash = consumeFlashToast();
+    if (!flash) return;
+    const frame = requestAnimationFrame(() => {
+      showToast(flash);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [showToast]);
 
   const loadSessionAndProfile = useCallback(async (explicitToken = null) => {
     if (!authEnabled) {
@@ -76,13 +103,16 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
       if (requestGeneration !== generation.current) return;
       if (err?.status === 401 || err?.status === 403) {
         clearCustomerSession(); setCustomer(null); setSessionToken('');
-        setSessionNotice(err.message); setStatus('unauthenticated');
+        const expiredMsg = err.message || 'Sesi login telah berakhir. Silakan masuk kembali.';
+        setSessionNotice(expiredMsg);
+        showToast(expiredMsg);
+        setStatus('unauthenticated');
       } else {
         setSessionNotice('Koneksi akun sementara bermasalah. Silakan coba kembali.');
         setStatus('error');
       }
     }
-  }, [authEnabled]);
+  }, [authEnabled, showToast]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -124,12 +154,6 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
     };
   }, [authEnabled, loadSessionAndProfile]);
 
-  useEffect(() => {
-    if (!profileToast) return;
-    const timer = setTimeout(() => setProfileToast(null), 4500);
-    return () => clearTimeout(timer);
-  }, [profileToast]);
-
   const handleSaveProfile = useCallback(
     async (payload) => {
       if (!sessionToken) throw new Error('Sesi login tidak ditemukan.');
@@ -140,21 +164,15 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
       setCustomer(res.customer || null);
       setStatus('ready');
       setProfileModalOpen(false);
-      setProfileToast({
-        id: Date.now(),
-        title: isInitial ? 'Profil Berhasil Dilengkapi' : 'Profil Berhasil Diperbarui',
-        subtitle: isInitial
-          ? 'Selamat datang di Ogi Resto! Identitas Anda kini terisi otomatis saat memesan.'
-          : 'Perubahan data diri Anda sudah tersimpan untuk pesanan berikutnya.'
-      });
+      showToast(
+        isInitial
+          ? '🎉 Profil berhasil dilengkapi! Selamat datang di Ogi Resto.'
+          : '✨ Profil & data diri Anda berhasil diperbarui!'
+      );
       return res.customer;
     },
-    [sessionToken]
+    [sessionToken, showToast]
   );
-
-  const clearProfileToast = useCallback(() => {
-    setProfileToast(null);
-  }, []);
 
   const handleLogout = useCallback(async () => {
     generation.current += 1;
@@ -163,10 +181,11 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
     setAuthMeta(null);
     setSessionToken('');
     setProfileModalOpen(false);
-    setSessionNotice('Anda telah keluar dari akun.');
+    setSessionNotice('');
+    showToast('👋 Anda telah keluar dari akun.');
     setStatus(authEnabled ? 'unauthenticated' : 'disabled');
     await loggingOut;
-  }, [authEnabled]);
+  }, [authEnabled, showToast]);
 
   return {
     authEnabled,
@@ -179,8 +198,9 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
     setSessionNotice,
     profileModalOpen,
     setProfileModalOpen,
-    profileToast,
-    clearProfileToast,
+    toastMessage,
+    showToast,
+    clearToast,
     reloadSession: loadSessionAndProfile,
     handleSaveProfile,
     handleLogout

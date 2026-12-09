@@ -12,6 +12,7 @@ import AdminEditMenuView from './admin/AdminEditMenuView';
 import AdminAddMenuView from './admin/AdminAddMenuView';
 import AdminMlInsightsView from './admin/AdminMlInsightsView';
 import OgiLogo from './OgiLogo';
+import OgiToastBanner from './OgiToastBanner';
 
 export default function AdminModalView(props) {
   const {
@@ -46,7 +47,7 @@ export default function AdminModalView(props) {
   return (
     <>
       {/* Toast Notification */}
-      {adminToast && <div className="admin-toast-banner">{adminToast}</div>}
+      <OgiToastBanner message={adminToast} />
 
       {/* LOGIN MODAL (JIKA BELUM LOGIN) */}
       {!isAdminLoggedIn ? (

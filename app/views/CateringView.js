@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import TabletopBackdrop from './TabletopBackdrop';
 import FloatingLeavesOverlay from './FloatingLeavesOverlay';
 import OgiLogo from './OgiLogo';
+import OgiToastBanner from './OgiToastBanner';
 import HeaderView from './HeaderView';
 import CulinaryHeroView from './CulinaryHeroView';
 import WelcomeIntro from './WelcomeIntro';
@@ -159,7 +159,7 @@ export default function CateringView({presenter, showWelcome = true, adminStanda
         {authStatus === 'unauthenticated' && (
           <CustomerAuthView
             introFinished={arrived}
-            sessionNotice={customerAuth.sessionNotice}
+            onNotify={customerAuth.showToast}
             onAuthenticated={(token) => customerAuth.reloadSession(token)}
           />
         )}
@@ -173,6 +173,7 @@ export default function CateringView({presenter, showWelcome = true, adminStanda
             onLogout={customerAuth.handleLogout}
           />
         )}
+        <OgiToastBanner message={customerAuth?.toastMessage} />
       </>
     );
   }
@@ -372,32 +373,8 @@ export default function CateringView({presenter, showWelcome = true, adminStanda
         />
       )}
 
-      {/* TOAST KONFIRMASI SIMPAN PROFIL (HERITAGE UI) */}
-      {customerAuth?.profileToast && typeof document !== 'undefined' && createPortal(
-        <div className="ogi-toast-host" aria-live="polite">
-          <div key={customerAuth.profileToast.id} className="ogi-toast" role="status">
-            <span className="ogi-toast-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <path d="m8.5 12.2 2.3 2.3 4.8-5" />
-              </svg>
-            </span>
-            <div className="ogi-toast-copy">
-              <strong className="ogi-toast-title">{customerAuth.profileToast.title}</strong>
-              <span className="ogi-toast-sub">{customerAuth.profileToast.subtitle}</span>
-            </div>
-            <button
-              type="button"
-              className="ogi-toast-close"
-              onClick={customerAuth.clearProfileToast}
-              aria-label="Tutup pemberitahuan"
-            >
-              &times;
-            </button>
-          </div>
-        </div>,
-        document.body
-      )}
+      {/* TOAST UNIFIED HERITAGE (PERSIS STYLE ADMIN TOAST) */}
+      <OgiToastBanner message={customerAuth?.toastMessage} />
 
       {/* VIEW: MODAL BUKTI PEMESANAN SUKSES */}
       <SuccessModalView
