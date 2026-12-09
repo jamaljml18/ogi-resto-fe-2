@@ -16,7 +16,7 @@ Aplikasi web pelanggan dan portal admin **Ogi Resto v6**, dibangun dengan **Next
   - **Lupa Password**, **Reset Password** (`/auth/reset/`), **Kirim Ulang Verifikasi**, serta pengaman otomatis jika tautan email Supabase jatuh ke `/`.
 - **Profil Identitas Tetap**:
   - Menyimpan Nama Lengkap, Username opsional, Perusahaan (default `PT BMT`), Divisi terkelola, dan Lokasi Pengantaran default.
-  - Checkout mengambil identitas terverifikasi secara otomatis tanpa mengetik ulang, dilengkapi tombol **Ubah Profil Saya** di dropdown akun header dan *floating toast* konfirmasi otomatis 4,5 detik.
+  - Checkout mengambil identitas terverifikasi secara otomatis tanpa mengetik ulang, dilengkapi tombol **Ubah Profil Saya** di dropdown akun header dan *floating toast* burgundy Heritage di pojok kanan bawah (otomatis hilang dalam 4,5 detik, seragam dengan toast admin).
 
 ### B. Pengalaman Buku Menu & Riwayat Pesanan Pelanggan (`/`)
 - **Buku Menu Fisik 60fps**: Sampul kulit burgundy dengan jahitan emas, baut kuningan (*Chicago binding screws*), tumpukan tepi kertas, pita pembatas kembar, animasi buka halaman 3D, dan optimasi performa (`React.memo`, penghapusan `background-attachment: fixed` & `backdrop-filter` berat).
@@ -24,14 +24,19 @@ Aplikasi web pelanggan dan portal admin **Ogi Resto v6**, dibangun dengan **Next
 - **Rekomendasi untuk Anda**: Terpadu di halaman menu utama (aktif saat tab `Semua` tanpa pencarian), menyajikan rekomendasi personal (Item-CF / ALS) atau fallback *Populer Hari Ini* sesuai ketersediaan hari yang dipilih, lengkap dengan pelacakan event ter-deduplikasi (`impression`, `click`, `add_to_cart`) dan animasi parabola *fly-to-cart*.
 - **Lihat Riwayat Pesanan ↔ Pesan Makanan**:
   - Diakses dari dropdown profil di kanan atas dengan animasi membalik halaman buku 3D (tanpa daun).
-  - Menampilkan filter bulan/tahun, 3 kartu ringkasan (Total Kasbon + status lunas/belum bayar, Cash/Transfer Lunas, Menunggu Konfirmasi), **Matriks Harian Bulanan** (`KB: 14k`, `CS: 15k`, `Tunggu: 15k`), serta daftar rincian item per transaksi.
+  - Tata letak responsif penuh untuk desktop & HP: header dan tombol aksi tersusun vertikal rapi di layar sempit, pemilih bulan/tahun 2 kolom, pill filter metode pembayaran geser horizontal, 3 kartu ringkasan (Total Kasbon + status lunas/belum bayar, Cash/Transfer Lunas, Menunggu Konfirmasi), **Matriks Harian Bulanan** (`KB: 14k`, `CS: 15k`, `Tunggu: 15k`), serta daftar rincian item per transaksi.
 - **Konfirmasi WhatsApp Pribadi (`+62 851-8170-0991`)**: Tombol **Salin Format & Buka WhatsApp** (`https://wa.me/6285181700991`) disertai panduan melampirkan foto bukti transfer dan menempelkan caption 4 baris.
 
-### C. Portal Admin (`/ogi`)
-- Seluruh fitur v5 dipertahankan: **Menu & Jadwal**, **Riwayat Pesanan & CSV**, **Menunggu Pembayaran**, **Kasbon Bulanan**, dan **Riwayat Pembayaran**.
-- **Tab Baru — Analitik ML (`AdminMlInsightsView`)**:
-  - Ringkasan segmen pelanggan **RFM K-Means** (jumlah pelanggan, karakteristik segmen, periode analisis, versi model, pencarian/filter pelanggan, serta kondisi *Belum Cukup Data*).
-  - Ringkasan performa **Rekomendasi Menu** (menu paling sering direkomendasikan, minat menu per segmen, funnel *impression → click → add_to_cart → purchase*, dan perbandingan evaluasi offline vs *Popularity Baseline*).
+### C. Portal Admin Standalone (`/ogi`)
+- **Tampilan Standalone Tanpa Buku Menu di Belakang**:
+  - Rute `/ogi` merender latar meja makan (`TabletopBackdrop`) seperti halaman login pelanggan tanpa menampilkan buku menu makanan di belakangnya.
+  - Halaman **Autentikasi Admin** (`AdminLoginView`) hadir dalam desain **Karcis Pengelola (`OGI-ADM`)** lengkap dengan takik karcis kiri–kanan, garis sobekan perforasi, animasi tangan pelayan, tombol **Masuk ke Panel Admin** full-width, serta tombol **Kembali ke Login Pelanggan** di bagian bawah karcis.
+  - Klik **Keluar** atau tombol tutup pada header Panel Admin langsung menghapus sesi admin dan mengembalikan pengguna ke **Halaman Login Admin** (tidak pernah menjatuhkan pengguna ke menu utama tanpa autentikasi).
+- **Manajemen Operasional Lengkap**: Seluruh fitur v5 dipertahankan (**Menu & Jadwal**, **Riwayat Pesanan & CSV**, **Menunggu Pembayaran**, **Kasbon Bulanan**, dan **Riwayat Pembayaran**).
+- **Tab Analitik ML Responsif (`AdminMlInsightsView`)**:
+  - Ringkasan segmen pelanggan **RFM K-Means** (jumlah pelanggan, karakteristik segmen, chip metadata periode/versi/silhouette, pencarian & filter segmen, serta kondisi *Belum Cukup Data*).
+  - Ringkasan performa **Rekomendasi Menu** (menu paling sering direkomendasikan, minat menu per segmen, 4 kartu KPI funnel *Tayangan → Klik/CTR → Tambah Keranjang/ATC → Pembelian/Konversi*, dan perbandingan evaluasi offline vs *Popularity Baseline*).
+  - Responsif penuh lintas layar: tabel desktop/tablet dibungkus `AdminTableViewport` (scroll horizontal & kontrol zoom) dan otomatis beralih menjadi daftar kartu mobile rapi pada lebar layar `≤ 720px`.
 
 ---
 
@@ -44,7 +49,7 @@ frontend/
 ├── next.config.mjs                    # Static export (output: 'export', trailingSlash: true) & proxy /api dev
 ├── app/
 │   ├── page.js                        # Halaman pelanggan (/)
-│   ├── ogi/page.js                    # Portal admin (/ogi)
+│   ├── ogi/page.js                    # Portal admin standalone (/ogi) tanpa buku menu di belakang
 │   ├── auth/
 │   │   ├── callback/page.js           # Callback OAuth Google PKCE & verifikasi email (/auth/callback/)
 │   │   └── reset/page.js              # Halaman atur password baru (/auth/reset/)
@@ -59,15 +64,15 @@ frontend/
 │   │   ├── useCustomerOrderPresenter.js # Katalog, keranjang, atribusi rekomendasi, checkout terverifikasi
 │   │   └── useCateringPresenter.js, useOrderSchedulePresenter.js, usePaymentHistoryPresenter.js
 │   ├── views/
-│   │   ├── CateringView.js            # Orkestrasi gerbang auth, buku menu, flip halaman, & toast
+│   │   ├── CateringView.js            # Orkestrasi gerbang auth, mode standalone /ogi, buku menu, flip halaman, & toast
 │   │   ├── CustomerAuthView.js        # Karcis Masuk / Daftar / Lupa Password
 │   │   ├── CustomerProfileModalView.js # Gerbang Lengkapi Profil & modal Ubah Profil
-│   │   ├── CustomerOrderHistoryView.js # Halaman Riwayat Pesanan & Matriks Kasbon Bulanan pelanggan
+│   │   ├── CustomerOrderHistoryView.js # Halaman Riwayat Pesanan & Matriks Kasbon Bulanan pelanggan responsif
 │   │   ├── RecommendationsSectionView.js # Bagian Rekomendasi untuk Anda + fly-to-cart + tracking event
 │   │   ├── HeaderView.js              # Brand, WA Bayar, No. Rek, & dropdown akun pelanggan responsif
-│   │   ├── ServerHandTicketStage.js   # Ilustrasi meja makan & animasi tangan pelayan karcis
+│   │   ├── ServerHandTicketStage.js   # Ilustrasi meja makan & animasi tangan pelayan karcis (pelanggan & admin)
 │   │   ├── TabletopBackdrop.js        # Ilustrasi meja jati & properti makan (memoized)
-│   │   └── admin/                     # Tab Admin termasuk AdminMlInsightsView.js
+│   │   └── admin/                     # Portal Admin termasuk AdminLoginView.js (karcis) & AdminMlInsightsView.js (responsif)
 │   └── globals.css                    # Sistem desain heritage, buku fisik 3D, responsivitas HP/desktop
 ├── tests/                             # Unit tests presenter (Node test runner)
 └── .env.example                       # Template konfigurasi environment
