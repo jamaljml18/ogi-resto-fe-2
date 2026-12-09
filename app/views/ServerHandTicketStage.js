@@ -13,22 +13,19 @@ import TabletopBackdrop from './TabletopBackdrop';
  * - 'idle'       : karcis tenang di atas taplak linen, siap diisi pengguna
  * - 'taking'     : tangan datang kembali, memegang karcis, dan membawanya pergi
  */
-export default function ServerHandTicketStage({ phase = 'idle', wide = false, children }) {
-  return (
-    <main className="dining-table-surface customer-auth-table-shell">
-      <TabletopBackdrop />
+export default function ServerHandTicketStage({ phase = 'idle', wide = false, embedded = false, children }) {
+  const stage = (
+    <div className={`ticket-stage-viewport is-${phase}`}>
+      <div className={`ticket-carrier${wide ? ' is-wide' : ''}`}>
+        {/* Karcis / kartu tamu Ogi Resto */}
+        <div className="ticket-card-frame">
+          <span className="ticket-notch ticket-notch-left" aria-hidden="true" />
+          <span className="ticket-notch ticket-notch-right" aria-hidden="true" />
+          {children}
+        </div>
 
-      <div className={`ticket-stage-viewport is-${phase}`}>
-        <div className={`ticket-carrier${wide ? ' is-wide' : ''}`}>
-          {/* Karcis / kartu tamu Ogi Resto */}
-          <div className="ticket-card-frame">
-            <span className="ticket-notch ticket-notch-left" aria-hidden="true" />
-            <span className="ticket-notch ticket-notch-right" aria-hidden="true" />
-            {children}
-          </div>
-
-          {/* Tangan pelayan (berlengan jas burgundy, manset putih, & kancing emas) */}
-          <div className="server-hand-layer" aria-hidden="true">
+        {/* Tangan pelayan (berlengan jas burgundy, manset putih, & kancing emas) */}
+        <div className="server-hand-layer" aria-hidden="true">
             <svg
               className="server-hand-svg"
               viewBox="0 0 320 190"
@@ -170,6 +167,14 @@ export default function ServerHandTicketStage({ phase = 'idle', wide = false, ch
           </div>
         </div>
       </div>
+  );
+
+  if (embedded) return stage;
+
+  return (
+    <main className="dining-table-surface customer-auth-table-shell">
+      <TabletopBackdrop />
+      {stage}
     </main>
   );
 }

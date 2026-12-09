@@ -15304,7 +15304,7 @@ body {
 }
 
 /* ==========================================================================
-   STANDALONE /ogi ADMIN ROUTE — DINING TABLE STAGE (NO MENU BOOK BEHIND)
+   STANDALONE /ogi ADMIN ROUTE — ARTISANAL KARCIS PENGELOLA STAGE
    ========================================================================== */
 .admin-ogi-shell {
   min-height: 100dvh;
@@ -15322,6 +15322,147 @@ body {
   -webkit-backdrop-filter: none;
   z-index: 2;
   padding: 0;
+  animation: none;
+}
+
+.admin-ticket-card {
+  width: 100%;
+  overflow: hidden;
+}
+
+.admin-ticket-body {
+  padding: 24px 26px 22px;
+}
+
+.admin-ticket-logo {
+  position: relative;
+  overflow: visible !important;
+}
+
+.admin-ticket-logo .admin-login-lock-pip {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d7a654 0%, #b17f31 100%);
+  color: #2b150d;
+  border: 2px solid #fcf7ee;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(45, 22, 10, 0.22);
+}
+
+.admin-ticket-subtitle {
+  margin-bottom: 18px;
+}
+
+.admin-ticket-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-ticket-form .form-group {
+  margin: 0;
+}
+
+.admin-ticket-form .form-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #463229;
+}
+
+.admin-ticket-form .admin-login-input {
+  height: 44px;
+  border-radius: 12px;
+  background: #fffefb;
+  border: 1px solid #dfd0ba;
+  color: #261814;
+  font-size: 13.5px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.admin-ticket-form .admin-login-input:focus {
+  border-color: #9e4359;
+  box-shadow: 0 0 0 3px rgba(135, 44, 66, 0.12);
+  background: #ffffff;
+}
+
+.admin-ticket-submit {
+  width: 100%;
+  height: 46px;
+  margin-top: 4px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13.8px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: linear-gradient(135deg, #8b2840 0%, #66172a 100%);
+  border: 1px solid rgba(226, 189, 120, 0.42);
+  color: #fffaf2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 210, 0.24),
+    0 8px 20px rgba(102, 23, 42, 0.26);
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-ticket-submit:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 210, 0.3),
+    0 10px 24px rgba(102, 23, 42, 0.32);
+}
+
+.admin-ticket-footer {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px dashed #d8c3a3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-ticket-back-btn {
+  width: 100%;
+  height: 41px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid #dfd0b8;
+  background: #f8f1e4;
+  color: #5b4436;
+  font-family: var(--font-sans);
+  font-size: 12.8px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.admin-ticket-back-btn:hover {
+  background: #f4e8d6;
+  border-color: #c7a97c;
+  color: #6b1d30;
+  transform: translateY(-1px);
+}
+
+.admin-ticket-footnote {
+  margin: 0;
+  font-size: 11px;
+  color: #8b7764;
+  text-align: center;
 }
 
 .admin-portal-overlay.is-standalone {
@@ -15337,5 +15478,11 @@ body {
 
   .admin-login-backdrop.is-standalone {
     min-height: calc(100dvh - 32px);
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-ticket-body {
+    padding: 20px 18px 18px;
   }
 }
