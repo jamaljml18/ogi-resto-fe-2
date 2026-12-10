@@ -1,10 +1,37 @@
 'use client';
+import { useState } from 'react';
 import AdminTableViewport from './AdminTableViewport';
 import { orderDailyIdentity } from '../../models/identityModel';
 import {DAYS_LIST,formatRupiah,PRESET_COMPANIES,PRESET_DIVISIONS,PRESET_LOCATIONS} from '../../models/initialData';
 
-export default function AdminOrdersView({refreshOrdersHistory,ordersHistoryError,ordersSummary,totalPortionsSold,ordersHistory,ordersGroupedHistory=[],ordersCompact=false,setOrdersCompact,adminOrdersFilter,setAdminOrdersFilter,adminOrdersSearch,setAdminOrdersSearch,onResetOrdersFilter,onExportCsv,userDailyTotals,userDailyOrderCounts,todayIsoDate,availableDivisions,availableCompanies,availableLocations,openOrderEditor}) {
+export default function AdminOrdersView({refreshOrdersHistory,ordersHistoryError,ordersSummary,totalPortionsSold,ordersHistory,ordersGroupedHistory=[],ordersCompact=false,setOrdersCompact,adminOrdersFilter,setAdminOrdersFilter,adminOrdersSearch,setAdminOrdersSearch,onResetOrdersFilter,onExportCsv,userDailyTotals,userDailyOrderCounts,todayIsoDate,availableDivisions,availableCompanies,availableLocations,openOrderEditor,handleDeleteOrder,deletingOrderNumber=''}) {
+  const [pendingDeleteOrder, setPendingDeleteOrder] = useState(null);
   const visibleOrders = ordersCompact ? ordersGroupedHistory : ordersHistory;
+
+  function requestDeleteOrder(orderNumber, fallbackRow) {
+    const exact = ordersHistory.find((item) => item.order_number === orderNumber) || fallbackRow;
+    setPendingDeleteOrder({
+      orderNumber,
+      userName: exact?.user_name || exact?.userName || fallbackRow?.user_name || '-',
+      company: exact?.company || fallbackRow?.company || '-',
+      division: exact?.division || fallbackRow?.division || '-',
+      orderDate: exact?.order_date || fallbackRow?.order_date || '-',
+      paymentMethod: exact?.payment_method || exact?.paymentMethod || fallbackRow?.payment_method || 'Cash',
+      totalPrice: exact?.total_price ?? exact?.totalPrice ?? fallbackRow?.total_price ?? 0
+    });
+  }
+
+  async function confirmDeleteOrder() {
+    if (!pendingDeleteOrder || !handleDeleteOrder) return;
+    const ok = await handleDeleteOrder(pendingDeleteOrder.orderNumber);
+    if (ok) {
+      setPendingDeleteOrder(null);
+    }
+  }
+
+  const isConfirmDeleting = Boolean(
+    pendingDeleteOrder && deletingOrderNumber === pendingDeleteOrder.orderNumber
+  );
   return (
               <div>
                 <div className="schedule-hero-banner">
@@ -517,12 +544,59 @@ export default function AdminOrdersView({refreshOrdersHistory,ordersHistoryError
                               <td>
                                 {ordersCompact && ord.order_numbers?.length > 1 ? (
                                   <details className="order-edit-picker">
-                                    <summary>Edit pesanan</summary>
-                                    <div>{ord.order_numbers.map(number => <button key={number} type="button" onClick={() => openOrderEditor(number)}>Edit {number}</button>)}</div>
+                                    <summary>Kelola ({ord.order_numbers.length})</summary>
+                                    <div className="order-picker-list">
+                                      {ord.order_numbers.map((number) => (
+                                        <div key={number} className="order-picker-row">
+                                          <button type="button" onClick={() => openOrderEditor(number)}>
+                                            Edit {number}
+                                          </button>
+                                          {handleDeleteOrder && (
+                                            <button
+                                              type="button"
+                                              className="order-picker-delete-btn"
+                                              disabled={Boolean(deletingOrderNumber)}
+                                              onClick={() => requestDeleteOrder(number, ord)}
+                                              title={'Hapus pesanan ' + number}
+                                            >
+                                              Hapus
+                                            </button>
+                                          )}
+                                        </div>
+                                      ))}
+                                    </div>
                                   </details>
-                                ) : <button type="button" className="admin-row-action admin-row-action-edit" onClick={() => openOrderEditor(ord.order_numbers?.[0] || ord.order_number)} aria-label={'Edit pesanan ' + (ord.user_name || ord.userName)}>
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5L16 3ZM14 5l5 5" /></svg><span>Edit</span>
-                                </button>}
+                                ) : (
+                                  <div className="admin-row-actions-group">
+                                    <button
+                                      type="button"
+                                      className="admin-row-action admin-row-action-edit"
+                                      onClick={() => openOrderEditor(ord.order_numbers?.[0] || ord.order_number)}
+                                      aria-label={'Edit pesanan ' + (ord.user_name || ord.userName)}
+                                    >
+                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5L16 3ZM14 5l5 5" /></svg>
+                                      <span>Edit</span>
+                                    </button>
+                                    {handleDeleteOrder && (ord.order_numbers?.[0] || ord.order_number) && (
+                                      <button
+                                        type="button"
+                                        className="admin-row-action admin-row-action-delete"
+                                        disabled={Boolean(deletingOrderNumber)}
+                                        onClick={() => requestDeleteOrder(ord.order_numbers?.[0] || ord.order_number, ord)}
+                                        aria-label={'Hapus pesanan ' + (ord.user_name || ord.userName)}
+                                        title="Hapus pesanan (otomatis memperbarui Kasbon Bulanan)"
+                                      >
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                          <path d="M3 6h18" />
+                                          <path d="M8 6V4a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 4v2" />
+                                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                          <path d="M10 11v6M14 11v6" />
+                                        </svg>
+                                        <span>{deletingOrderNumber === (ord.order_numbers?.[0] || ord.order_number) ? '...' : 'Hapus'}</span>
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
                               </td>
                             </tr>
                           );
@@ -531,6 +605,85 @@ export default function AdminOrdersView({refreshOrdersHistory,ordersHistoryError
                     </table>
                   )}
                 </AdminTableViewport>
+
+                {/* MODAL KONFIRMASI HAPUS PESANAN */}
+                {pendingDeleteOrder && (
+                  <div
+                    className="modal-overlay admin-delete-confirm-overlay"
+                    onClick={() => !isConfirmDeleting && setPendingDeleteOrder(null)}
+                  >
+                    <div
+                      className="admin-delete-confirm-card"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="admin-delete-order-title"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="admin-delete-confirm-head">
+                        <span className="admin-delete-confirm-icon" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 6h18" />
+                            <path d="M8 6V4a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 4v2" />
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                            <path d="M10 11v6M14 11v6" />
+                          </svg>
+                        </span>
+                        <div>
+                          <h4 id="admin-delete-order-title">Hapus Data Pesanan?</h4>
+                          <p>Tindakan ini bersifat permanen dan tidak dapat dibatalkan.</p>
+                        </div>
+                      </div>
+
+                      <div className="admin-delete-confirm-summary">
+                        <div>
+                          <span>No. Pesanan</span>
+                          <strong>{pendingDeleteOrder.orderNumber}</strong>
+                        </div>
+                        <div>
+                          <span>Pemesan</span>
+                          <strong>{pendingDeleteOrder.userName}</strong>
+                        </div>
+                        <div>
+                          <span>Perusahaan / Divisi</span>
+                          <strong>{pendingDeleteOrder.company} &middot; {pendingDeleteOrder.division}</strong>
+                        </div>
+                        <div>
+                          <span>Tanggal &amp; Metode</span>
+                          <strong>{pendingDeleteOrder.orderDate} &middot; {pendingDeleteOrder.paymentMethod}</strong>
+                        </div>
+                        <div>
+                          <span>Total Order</span>
+                          <strong className="is-amount">{formatRupiah(pendingDeleteOrder.totalPrice)}</strong>
+                        </div>
+                      </div>
+
+                      {String(pendingDeleteOrder.paymentMethod).toLowerCase() === 'kasbon' && (
+                        <div className="admin-delete-kasbon-note" role="note">
+                          <strong>Sinkronisasi Kasbon Bulanan:</strong> Pesanan ini menggunakan metode <strong>Kasbon</strong>. Menghapus pesanan ini juga akan otomatis mengurangi/menghapus tagihan karyawan terkait pada tab <strong>Kasbon Bulanan</strong>.
+                        </div>
+                      )}
+
+                      <div className="admin-delete-confirm-actions">
+                        <button
+                          type="button"
+                          className="btn-outline-admin"
+                          disabled={isConfirmDeleting}
+                          onClick={() => setPendingDeleteOrder(null)}
+                        >
+                          Batal
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-delete-confirm-btn"
+                          disabled={isConfirmDeleting}
+                          onClick={confirmDeleteOrder}
+                        >
+                          {isConfirmDeleting ? 'Menghapus...' : 'Ya, Hapus Pesanan'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
   );
 }

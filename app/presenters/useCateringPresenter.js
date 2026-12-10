@@ -75,6 +75,7 @@ export function useCateringPresenter({ initialAdminOpen = false } = {}) {
   const [ordersHistory, setOrdersHistory] = useState([]);
   const [ordersGroupedHistory, setOrdersGroupedHistory] = useState([]);
   const [ordersCompact, setOrdersCompact] = useState(false);
+  const [deletingOrderNumber, setDeletingOrderNumber] = useState('');
   const [adminOrdersSearch, setAdminOrdersSearch] = useState('');
   const [adminOrdersFilter, setAdminOrdersFilter] = useState({
     company: 'Semua',
@@ -606,6 +607,28 @@ export function useCateringPresenter({ initialAdminOpen = false } = {}) {
     catch(error) {handleApiError(error);}
   };
 
+  const handleDeleteOrder = async (orderNumber) => {
+    const target = String(orderNumber || '').trim();
+    if (!target || deletingOrderNumber) return false;
+    setDeletingOrderNumber(target);
+    try {
+      const res = await orderModel.deleteOrder(target, adminToken);
+      kasbon.refreshKasbon();
+      await loadOrdersHistory();
+      showToast(
+        res?.is_kasbon
+          ? `🗑️ Pesanan ${target} dihapus & Kasbon Bulanan otomatis diperbarui.`
+          : `🗑️ Pesanan ${target} berhasil dihapus.`
+      );
+      return true;
+    } catch (error) {
+      handleApiError(error);
+      return false;
+    } finally {
+      setDeletingOrderNumber('');
+    }
+  };
+
   const handleResetOrdersFilter = () => {
     setAdminOrdersSearch('');
     setAdminOrdersFilter({
@@ -705,6 +728,7 @@ export function useCateringPresenter({ initialAdminOpen = false } = {}) {
     totalPortionsSold,
     ordersHistory, ordersGroupedHistory, ordersCompact, setOrdersCompact,
     refreshOrdersHistory, ordersHistoryError,
+    deletingOrderNumber, handleDeleteOrder,
     adminOrdersSearch,
     setAdminOrdersSearch,
     adminOrdersFilter,

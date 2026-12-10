@@ -15880,3 +15880,205 @@ body {
     flex: 1 1 auto;
   }
 }
+
+/* ==========================================================================
+   ADMIN ORDERS — ROW DELETE ACTION & HERITAGE CONFIRMATION DIALOG
+   ========================================================================== */
+.orders-history-table .order-col-actions {
+  width: 188px;
+}
+
+.admin-row-actions-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.admin-row-action-delete {
+  background: #fdf1f3 !important;
+  border: 1px solid #e7bdc7 !important;
+  color: #9b1c36 !important;
+}
+
+.admin-row-action-delete:hover:not(:disabled) {
+  background: #9b1c36 !important;
+  border-color: #82142b !important;
+  color: #fffaf3 !important;
+}
+
+.admin-row-action-delete:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.order-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.order-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.order-picker-row > button:first-child {
+  flex: 1 1 auto;
+}
+
+.order-picker-delete-btn {
+  padding: 5px 9px !important;
+  border-radius: 8px !important;
+  border: 1px solid #e7bdc7 !important;
+  background: #fdf1f3 !important;
+  color: #9b1c36 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.order-picker-delete-btn:hover:not(:disabled) {
+  background: #9b1c36 !important;
+  color: #fffaf3 !important;
+}
+
+.admin-delete-confirm-overlay {
+  z-index: 1200;
+}
+
+.admin-delete-confirm-card {
+  width: min(460px, calc(100vw - 28px));
+  background: #fffdf9;
+  border: 1px solid #e2d1b8;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(32, 12, 16, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  animation: ogi-modal-in 220ms var(--ease-out-expo) both;
+}
+
+.admin-delete-confirm-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.admin-delete-confirm-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fcecef;
+  border: 1px solid #eac0ca;
+  color: #9b1c36;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.admin-delete-confirm-head h4 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: #241714;
+}
+
+.admin-delete-confirm-head p {
+  margin: 3px 0 0;
+  font-size: 12.2px;
+  color: #746254;
+}
+
+.admin-delete-confirm-summary {
+  border-radius: 12px;
+  background: #faf5ec;
+  border: 1px solid #e8dcc8;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-delete-confirm-summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.4px;
+}
+
+.admin-delete-confirm-summary span {
+  color: #7c6958;
+  flex-shrink: 0;
+}
+
+.admin-delete-confirm-summary strong {
+  color: #261814;
+  text-align: right;
+  word-break: break-word;
+}
+
+.admin-delete-confirm-summary strong.is-amount {
+  color: #8b1e36;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-delete-kasbon-note {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #fcf4e3;
+  border: 1px solid #e6c98e;
+  color: #764f12;
+  font-size: 12px;
+  line-height: 1.48;
+}
+
+.admin-delete-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.admin-delete-confirm-btn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 226, 232, 0.28);
+  background: linear-gradient(135deg, #a61c38 0%, #7c1328 100%);
+  color: #fffaf3;
+  font-family: var(--font-sans);
+  font-size: 12.8px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(124, 19, 40, 0.28);
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.admin-delete-confirm-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.admin-delete-confirm-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .admin-delete-confirm-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .admin-delete-confirm-actions > button {
+    width: 100%;
+    justify-content: center;
+  }
+}

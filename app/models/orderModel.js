@@ -3,6 +3,7 @@ export const orderModel = {
   getOrderForEditing: (number,token,signal) => apiRequest('/admin/orders/' + encodeURIComponent(number) + '/edit',{token,signal,cache:'no-store'}),
   editOrderItems: (number,body,token) => apiRequest('/admin/orders/' + encodeURIComponent(number) + '/items',{method:'PUT',token,body}),
   editOrderCustomerName: (number,body,token) => apiRequest('/admin/orders/' + encodeURIComponent(number) + '/customer',{method:'PATCH',token,body}),
+  deleteOrder: (number,token) => apiRequest('/admin/orders/' + encodeURIComponent(number),{method:'DELETE',token}),
   paymentStatus: (orderNumber, token, signal) => apiRequest('/orders/payment-status', {
     method: 'POST', body: { orderNumber, token }, signal, cache: 'no-store'
   }),
