@@ -15502,3 +15502,381 @@ body {
     padding: 20px 18px 18px;
   }
 }
+
+/* ==========================================================================
+   PROFILE MODAL — AKSES LOGIN & TAUTAN AKUN (UNIFIED HERITAGE CARD)
+   ========================================================================== */
+.profile-account-access {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed #dfcfb5;
+}
+
+.profile-access-card {
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fcf8f0 0%, #f8f1e4 100%);
+  border: 1px solid #e4d4bc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 4px 14px rgba(48, 28, 16, 0.045);
+  overflow: hidden;
+}
+
+.profile-access-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px 12px;
+  background: rgba(255, 253, 249, 0.72);
+  border-bottom: 1px solid #eadcc6;
+}
+
+.profile-access-head-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(139, 40, 64, 0.12) 0%, rgba(181, 134, 62, 0.14) 100%);
+  border: 1px solid rgba(169, 120, 46, 0.28);
+  color: #7c2238;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.profile-access-head-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profile-access-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profile-access-eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #7c582c;
+}
+
+.profile-access-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3eadc;
+  border: 1px solid #dfcca9;
+  color: #6f522c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.profile-access-mode-pill.is-dual {
+  background: #ebf6f0;
+  border-color: #b7d7c5;
+  color: #215943;
+}
+
+.profile-access-desc {
+  margin: 0;
+  font-size: 11.6px;
+  line-height: 1.42;
+  color: #736051;
+}
+
+.profile-access-item {
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.profile-access-item + .profile-access-item {
+  border-top: 1px dashed #e3d4bc;
+}
+
+.profile-access-item-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.profile-access-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profile-access-label-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-access-item-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-access-item-icon.is-google {
+  background: #ffffff;
+  border: 1px solid #e3d5bf;
+  box-shadow: 0 2px 5px rgba(45, 22, 10, 0.06);
+}
+
+.profile-access-item-icon.is-mail {
+  background: #fffaf0;
+  border: 1px solid #e3d2b6;
+  color: #8c622b;
+}
+
+.profile-access-item-icon.is-lock {
+  background: #f9eef1;
+  border: 1px solid #e5c6cf;
+  color: #7c2238;
+}
+
+.profile-access-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.profile-access-info strong {
+  font-size: 12.8px;
+  font-weight: 700;
+  color: #271814;
+  line-height: 1.25;
+}
+
+.profile-access-info span {
+  font-size: 11.3px;
+  line-height: 1.38;
+  color: #766353;
+}
+
+.profile-linked-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #ebf6f0;
+  border: 1px solid #b8d8c7;
+  color: #215943;
+  font-size: 11.2px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.profile-optional-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f6ecda;
+  border: 1px solid #e1cb9e;
+  color: #825b22;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.profile-google-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid #d9c3a2;
+  background: #ffffff;
+  color: #2a1915;
+  font-family: var(--font-sans);
+  font-size: 11.8px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(45, 22, 10, 0.06);
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.profile-google-link-btn:hover:not(:disabled) {
+  border-color: #8b2840;
+  background: #fff9f2;
+  color: #7c2238;
+  transform: translateY(-1px);
+}
+
+.profile-text-action-btn {
+  appearance: none;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid #decbb0;
+  background: #fffdf9;
+  color: #6b1d30;
+  font-family: var(--font-sans);
+  font-size: 11.4px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.profile-text-action-btn:hover {
+  background: #f7ecee;
+  border-color: #c89aa6;
+}
+
+.profile-email-verified-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fffdf9;
+  border: 1px solid #e6d9c4;
+}
+
+.profile-email-verified-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2b6650;
+  box-shadow: 0 0 0 3px rgba(43, 102, 80, 0.16);
+  flex-shrink: 0;
+}
+
+.profile-email-verified-text {
+  font-size: 12.4px;
+  font-weight: 600;
+  color: #36251d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-email-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.profile-email-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 12px !important;
+  font-size: 12.8px !important;
+  border-radius: 11px !important;
+  background: #fffefb !important;
+  border: 1px solid #dfd0ba !important;
+}
+
+.profile-inline-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.profile-password-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.profile-inline-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-mini-btn {
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 11px;
+  border: 1px solid #dccab0;
+  background: #fffdf9;
+  color: #5b483a;
+  font-family: var(--font-sans);
+  font-size: 12.2px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.profile-mini-btn.is-primary {
+  background: linear-gradient(135deg, #8b2840 0%, #68172b 100%);
+  border-color: rgba(226, 189, 120, 0.42);
+  color: #fffaf2;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(104, 23, 43, 0.2);
+}
+
+.profile-mini-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+  .profile-access-item-row {
+    flex-wrap: wrap;
+  }
+
+  .profile-google-link-btn {
+    width: 100%;
+    height: 38px;
+  }
+
+  .profile-email-input-row {
+    flex-direction: column;
+  }
+
+  .profile-email-input-row .profile-mini-btn {
+    width: 100%;
+  }
+
+  .profile-password-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-inline-actions .profile-mini-btn {
+    flex: 1 1 auto;
+  }
+}

@@ -104,6 +104,7 @@ function normalizeItems(rawItems) {
 export default function CustomerOrderHistoryView({
   customer,
   sessionToken,
+  onNotify,
   onBackToMenu
 }) {
   const initialPeriod = useMemo(() => getJakartaNowMonthYear(), []);
@@ -113,7 +114,6 @@ export default function CustomerOrderHistoryView({
   const [onlyActiveDays, setOnlyActiveDays] = useState(false);
   const [selectedDayNum, setSelectedDayNum] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [bundle, setBundle] = useState({
     orders: [],
     waiting_payments: [],
@@ -123,7 +123,6 @@ export default function CustomerOrderHistoryView({
   const loadHistory = useCallback(async () => {
     if (!sessionToken) return;
     setLoading(true);
-    setError('');
     try {
       const res = await customerModel.getMyOrders(sessionToken);
       setBundle({
@@ -132,11 +131,11 @@ export default function CustomerOrderHistoryView({
         kasbon_payments: Array.isArray(res?.kasbon_payments) ? res.kasbon_payments : []
       });
     } catch (err) {
-      setError(err?.message || 'Gagal memuat riwayat pesanan Anda.');
+      onNotify?.(`⚠️ ${err?.message || 'Gagal memuat riwayat pesanan Anda.'}`);
     } finally {
       setLoading(false);
     }
-  }, [sessionToken]);
+  }, [sessionToken, onNotify]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -391,14 +390,6 @@ export default function CustomerOrderHistoryView({
           </span>
         </div>
       </div>
-
-      {error && (
-        <div className="customer-auth-notice is-error" role="alert">
-          <div className="customer-auth-notice-copy">
-            <span className="customer-auth-notice-text">{error}</span>
-          </div>
-        </div>
-      )}
 
       {/* 3 Kartu Ringkasan Keuangan Pelanggan */}
       <div className="history-kpi-grid">

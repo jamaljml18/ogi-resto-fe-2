@@ -6,7 +6,32 @@ const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace
 const SUPABASE_ANON_KEY = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
 const SESSION_KEY = 'ogi_customer_auth_session';
 const PKCE_VERIFIER_KEY = 'ogi_oauth_pkce_verifier';
+const OAUTH_MODE_KEY = 'ogi_oauth_mode';
+const PLACEHOLDER_EMAIL_DOMAIN = '@noemail.ogiresto.local';
 const PKCE_TTL_MS = 15 * 60 * 1000;
+
+export function isPlaceholderEmail(email) {
+  return String(email || '').trim().toLowerCase().endsWith(PLACEHOLDER_EMAIL_DOMAIN);
+}
+
+export function setOAuthMode(mode) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (mode) sessionStorage.setItem(OAUTH_MODE_KEY, mode);
+    else sessionStorage.removeItem(OAUTH_MODE_KEY);
+  } catch {}
+}
+
+export function consumeOAuthMode() {
+  if (typeof window === 'undefined') return '';
+  try {
+    const mode = sessionStorage.getItem(OAUTH_MODE_KEY) || '';
+    if (mode) sessionStorage.removeItem(OAUTH_MODE_KEY);
+    return mode;
+  } catch {
+    return '';
+  }
+}
 const inFlightPkceByCode = new Map();
 let refreshFlight = null;
 const knownTokens = new Set();
@@ -90,6 +115,12 @@ function authHeaders(accessToken) {
 
 function friendlyAuthError(data, fallback) {
   const raw = String(data?.msg || data?.error_description || data?.message || data?.error || '').toLowerCase();
+  if (raw.includes('manual linking is disabled')) {
+    return 'Fitur hubungkan akun Google belum diaktifkan di Supabase Dashboard (Authentication → Settings → Enable Manual Linking).';
+  }
+  if (raw.includes('identity is already linked') || raw.includes('already linked')) {
+    return 'Akun Google tersebut sudah terhubung ke akun Ogi Resto lain.';
+  }
   if (raw.includes('provider is not enabled')) {
     return 'Provider login belum diaktifkan di Supabase Dashboard (Authentication → Providers → Google / Email).';
   }
@@ -99,14 +130,14 @@ function friendlyAuthError(data, fallback) {
   if (raw.includes('invalid login credentials')) {
     return 'Email atau password salah. Silakan periksa kembali.';
   }
-  if (raw.includes('already registered') || raw.includes('user already exists')) {
+  if (raw.includes('already registered') || raw.includes('user already exists') || raw.includes('email address has already been registered')) {
     return 'Email ini sudah terdaftar. Silakan login atau gunakan fitur Lupa Password.';
   }
   if (raw.includes('password should be at least')) {
     return 'Password minimal terdiri dari 6 karakter.';
   }
   if (raw.includes('rate limit')) {
-    return 'Terlalu banyak percobaan. Tunggu beberapa saat lalu coba kembali.';
+    return 'Batas pengiriman email sementara penuh. Anda dapat menghubungkan akun Google langsung atau coba lagi nanti.';
   }
   return data?.msg || data?.error_description || data?.message || fallback;
 }
@@ -185,6 +216,7 @@ export const customerAuthModel = {
     }
     const { verifier, challenge } = await createPkcePair();
     savePkceVerifier(verifier);
+    setOAuthMode('login');
     const redirectTo = `${window.location.origin}/auth/callback/`;
     const params = new URLSearchParams({
       provider: 'google',
@@ -193,6 +225,83 @@ export const customerAuthModel = {
       code_challenge_method: 's256'
     });
     window.location.assign(new URL(`/auth/v1/authorize?${params.toString()}`, SUPABASE_URL).href);
+  },
+
+  async startLinkGoogle(accessToken) {
+    if (!isSupabaseAuthConfigured()) {
+      throw new Error('Konfigurasi Supabase Auth belum diisi di .env.local.');
+    }
+    if (!accessToken) {
+      throw new Error('Sesi login tidak ditemukan. Silakan login kembali.');
+    }
+    const { verifier, challenge } = await createPkcePair();
+    savePkceVerifier(verifier);
+    setOAuthMode('link');
+    const redirectTo = `${window.location.origin}/auth/callback/`;
+    const params = new URLSearchParams({
+      provider: 'google',
+      redirect_to: redirectTo,
+      skip_http_redirect: 'true',
+      code_challenge: challenge,
+      code_challenge_method: 's256'
+    });
+    const res = await fetch(
+      new URL(`/auth/v1/user/identities/authorize?${params.toString()}`, SUPABASE_URL).href,
+      {
+        method: 'GET',
+        headers: authHeaders(accessToken)
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.url) {
+      clearPkceVerifier();
+      setOAuthMode('');
+      throw new Error(friendlyAuthError(data, 'Gagal memulai penautan akun Google.'));
+    }
+    window.location.assign(data.url);
+  },
+
+  async updateAccountEmail(accessToken, newEmail) {
+    if (!isSupabaseAuthConfigured()) {
+      throw new Error('Konfigurasi Supabase Auth belum diisi di .env.local.');
+    }
+    const cleanEmail = String(newEmail || '').trim();
+    if (!cleanEmail || !cleanEmail.includes('@') || isPlaceholderEmail(cleanEmail)) {
+      throw new Error('Masukkan alamat email yang valid.');
+    }
+    const redirectTo = `${window.location.origin}/auth/callback/`;
+    const res = await fetch(
+      `${SUPABASE_URL}/auth/v1/user?redirect_to=${encodeURIComponent(redirectTo)}`,
+      {
+        method: 'PUT',
+        headers: authHeaders(accessToken),
+        body: JSON.stringify({ email: cleanEmail })
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(friendlyAuthError(data, 'Gagal memperbarui email akun.'));
+    }
+    return data;
+  },
+
+  async setAccountPassword(accessToken, newPassword) {
+    if (!isSupabaseAuthConfigured()) {
+      throw new Error('Konfigurasi Supabase Auth belum diisi di .env.local.');
+    }
+    if (String(newPassword || '').length < 6) {
+      throw new Error('Password minimal terdiri dari 6 karakter.');
+    }
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: 'PUT',
+      headers: authHeaders(accessToken),
+      body: JSON.stringify({ password: newPassword })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(friendlyAuthError(data, 'Gagal menyimpan password login manual.'));
+    }
+    return data;
   },
 
   async completeOAuthCallback(urlString) {
@@ -268,7 +377,7 @@ export const customerAuthModel = {
       body: {
         full_name: (fullName || '').trim(),
         username: (username || '').trim(),
-        email: email.trim(),
+        email: (email || '').trim(),
         password,
         emailRedirectTo
       }

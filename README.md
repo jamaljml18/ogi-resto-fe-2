@@ -10,13 +10,20 @@ Aplikasi web pelanggan dan portal admin **Ogi Resto v6**, dibangun dengan **Next
 - **Alur Masuk Berlapis Tanpa Kedipan Menu**:
   `WelcomeIntro` → cek sesi aktif → jika belum login tampil **Karcis Masuk / Daftar** (dengan animasi tangan pelayan di atas meja makan) → jika profil belum lengkap tampil **Lengkapi Profil** → masuk ke **Buku Menu Utama**.
 - **Google OAuth 2.0 (PKCE `S256`)**: Kompatibel penuh dengan **Static Export** (`output: 'export'`, `trailingSlash: true`) melalui halaman klien `/auth/callback/`, lengkap dengan deduplikasi React Strict Mode (`inFlightPkceByCode`) dan pemetaan pesan error ramah.
-- **Email / Nama Pengguna & Password**:
-  - Daftar akun baru dengan **Nama Lengkap**, **Nama Pengguna (Username)** unik, **Email**, dan **Password** (wajib verifikasi email via Supabase Auth).
-  - Login menggunakan **Email atau Nama Pengguna** (resolusi username dilakukan aman di backend Rust).
-  - **Lupa Password**, **Reset Password** (`/auth/reset/`), **Kirim Ulang Verifikasi**, serta pengaman otomatis jika tautan email Supabase jatuh ke `/`.
-- **Profil Identitas Tetap**:
-  - Menyimpan Nama Lengkap, Username opsional, Perusahaan (default `PT BMT`), Divisi terkelola, dan Lokasi Pengantaran default.
-  - Checkout mengambil identitas terverifikasi secara otomatis tanpa mengetik ulang, dilengkapi tombol **Ubah Profil Saya** di dropdown akun header dan *floating toast* burgundy Heritage di pojok kanan bawah (otomatis hilang dalam 4,5 detik, seragam dengan toast admin).
+- **Email / Nama Pengguna & Password (Email Opsional)**:
+  - Daftar akun baru dengan **Nama Lengkap**, **Nama Pengguna (Username)** unik, **Password**, dan **Email (opsional)**.
+  - Jika **Email dikosongkan**, akun langsung dibuat aktif oleh backend Rust via Supabase Admin API tanpa mengirim email SMTP (bebas dari batas *rate-limit* email `429`) sehingga pelanggan bisa langsung masuk dan melengkapi profil.
+  - Jika **Email diisi**, sistem tetap mendukung verifikasi email Supabase Auth, **Lupa Password**, **Reset Password** (`/auth/reset/`), serta **Kirim Ulang Verifikasi**.
+  - Login mendukung **Email atau Nama Pengguna** (resolusi username dilakukan aman di backend Rust).
+- **Profil Identitas Tetap & Tautan Akun (Google ↔ Manual)**:
+  - Menyimpan Nama Lengkap, Username opsional, Perusahaan (default `PT BMT`), Divisi terkelola (11 divisi resmi: `ME`, `Production`, `PMC`, `PE`, `Quality`, `HR`, `BPM`, `COTG`, `Minos`, `Logistic`, `Finance`), dan Lokasi Pengantaran default.
+  - Di dalam modal **Ubah Profil Saya**, tersedia kartu terpadu **Akses Login & Tautan Akun**:
+    - **Hubungkan Google**: menautkan akun manual ke akun Google lewat mekanisme resmi **Supabase Identity Linking** (PKCE) agar 1 akun yang sama dapat masuk lewat Google maupun manual *(memerlukan toggle **Enable Manual Linking** di Supabase Dashboard)*.
+    - **Email Akun**: menambahkan atau mengganti alamat email akun.
+    - **Password Login Manual**: bagi pengguna yang awalnya mendaftar lewat Google agar juga dapat masuk menggunakan Nama Pengguna / Email + Password.
+  - Checkout mengambil identitas terverifikasi secara otomatis tanpa mengetik ulang.
+- **Sistem Toast Terpadu (`OgiToastBanner`)**:
+  - Seluruh notifikasi sukses, info, logout, maupun error/validasi di halaman pelanggan (login, daftar, profil, riwayat pesanan, reset password, callback Google) dan portal admin menggunakan satu komponen dan style yang sama persis: pil gradien **burgundy Heritage** berbingkai emas di pojok kanan bawah (`.admin-toast-banner`).
 
 ### B. Pengalaman Buku Menu & Riwayat Pesanan Pelanggan (`/`)
 - **Buku Menu Fisik 60fps**: Sampul kulit burgundy dengan jahitan emas, baut kuningan (*Chicago binding screws*), tumpukan tepi kertas, pita pembatas kembar, animasi buka halaman 3D, dan optimasi performa (`React.memo`, penghapusan `background-attachment: fixed` & `backdrop-filter` berat).
@@ -65,8 +72,9 @@ frontend/
 │   │   └── useCateringPresenter.js, useOrderSchedulePresenter.js, usePaymentHistoryPresenter.js
 │   ├── views/
 │   │   ├── CateringView.js            # Orkestrasi gerbang auth, mode standalone /ogi, buku menu, flip halaman, & toast
-│   │   ├── CustomerAuthView.js        # Karcis Masuk / Daftar / Lupa Password
-│   │   ├── CustomerProfileModalView.js # Gerbang Lengkapi Profil & modal Ubah Profil
+│   │   ├── OgiToastBanner.js          # Komponen toast terpadu (pil burgundy pojok kanan bawah + flash toast lintas redirect)
+│   │   ├── CustomerAuthView.js        # Karcis Masuk / Daftar (email opsional) / Lupa Password
+│   │   ├── CustomerProfileModalView.js # Gerbang Lengkapi Profil & modal Ubah Profil + Akses Login (Hubungkan Google / Email / Password)
 │   │   ├── CustomerOrderHistoryView.js # Halaman Riwayat Pesanan & Matriks Kasbon Bulanan pelanggan responsif
 │   │   ├── RecommendationsSectionView.js # Bagian Rekomendasi untuk Anda + fly-to-cart + tracking event
 │   │   ├── HeaderView.js              # Brand, WA Bayar, No. Rek, & dropdown akun pelanggan responsif

@@ -78,18 +78,17 @@ export const DAYS_LIST = [
 export const PRESET_COMPANIES = ["PT BMT"];
 
 export const PRESET_DIVISIONS = [
-  "PMC",
-  "FINANCE",
-  "BPM",
-  "QUALITY",
-  "PE",
-  "LOGISTIC",
-  "PRODUCTION",
-  "HR",
   "ME",
-  "WAREHOUSE",
+  "Production",
+  "PMC",
+  "PE",
+  "Quality",
+  "HR",
+  "BPM",
   "COTG",
-  "MINOS",
+  "Minos",
+  "Logistic",
+  "Finance",
 ];
 
 export const PRESET_LOCATIONS = ["Office", "Lantai 2 Gedung KD"];

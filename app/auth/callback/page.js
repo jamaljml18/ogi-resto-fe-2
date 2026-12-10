@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { customerAuthModel } from '../../models/customerAuthModel';
+import { consumeOAuthMode, customerAuthModel } from '../../models/customerAuthModel';
 import OgiLogo from '../../views/OgiLogo';
 import ServerHandTicketStage from '../../views/ServerHandTicketStage';
-import { queueFlashToast } from '../../views/OgiToastBanner';
+import OgiToastBanner, { queueFlashToast } from '../../views/OgiToastBanner';
 
 export default function AuthCallbackPage() {
   const [state, setState] = useState('processing');
@@ -16,8 +16,13 @@ export default function AuthCallbackPage() {
       try {
         await customerAuthModel.completeOAuthCallback(window.location.href);
         if (!active) return;
+        const oauthMode = consumeOAuthMode();
         setState('done');
-        queueFlashToast('🎉 Berhasil masuk ke akun Ogi Resto!');
+        queueFlashToast(
+          oauthMode === 'link'
+            ? '🎉 Akun Google berhasil dihubungkan! Kini Anda bisa masuk lewat Google maupun manual.'
+            : '🎉 Berhasil masuk ke akun Ogi Resto!'
+        );
         window.location.replace('/');
       } catch (err) {
         if (!active) return;
@@ -58,18 +63,9 @@ export default function AuthCallbackPage() {
 
           {state === 'error' ? (
             <>
-              <div className="customer-auth-notice is-error" role="alert">
-                <span className="customer-auth-notice-icon" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 8v4.5" />
-                    <circle cx="12" cy="16" r="0.8" fill="currentColor" stroke="none" />
-                  </svg>
-                </span>
-                <div className="customer-auth-notice-copy">
-                  <span className="customer-auth-notice-text">{errorMessage}</span>
-                </div>
-              </div>
+              <p className="customer-auth-subtitle">
+                {errorMessage}
+              </p>
               <button
                 type="button"
                 className="customer-submit-btn"
@@ -77,6 +73,7 @@ export default function AuthCallbackPage() {
               >
                 <span>Kembali ke Halaman Login</span>
               </button>
+              <OgiToastBanner message={`⚠️ ${errorMessage}`} role="alert" />
             </>
           ) : (
             <p className="customer-auth-subtitle">

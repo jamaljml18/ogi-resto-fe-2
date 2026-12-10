@@ -174,6 +174,32 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
     [sessionToken, showToast]
   );
 
+  const handleLinkGoogle = useCallback(async () => {
+    const token = await resolveCustomerAccessToken(sessionToken);
+    await customerAuthModel.startLinkGoogle(token);
+  }, [sessionToken]);
+
+  const handleUpdateEmail = useCallback(
+    async (newEmail) => {
+      const token = await resolveCustomerAccessToken(sessionToken);
+      await customerAuthModel.updateAccountEmail(token, newEmail);
+      showToast('✉️ Tautan verifikasi email telah dikirim. Konfirmasi di kotak masuk Anda.');
+      return true;
+    },
+    [sessionToken, showToast]
+  );
+
+  const handleSetPassword = useCallback(
+    async (newPassword) => {
+      const token = await resolveCustomerAccessToken(sessionToken);
+      await customerAuthModel.setAccountPassword(token, newPassword);
+      setAuthMeta((prev) => (prev ? { ...prev, has_password: true } : prev));
+      showToast('✨ Password login manual tersimpan! Anda kini bisa login manual maupun Google.');
+      return true;
+    },
+    [sessionToken, showToast]
+  );
+
   const handleLogout = useCallback(async () => {
     generation.current += 1;
     const loggingOut = customerAuthModel.logout();
@@ -203,6 +229,9 @@ export function useCustomerAuthPresenter({ bypassGate = false } = {}) {
     clearToast,
     reloadSession: loadSessionAndProfile,
     handleSaveProfile,
+    handleLinkGoogle,
+    handleUpdateEmail,
+    handleSetPassword,
     handleLogout
   };
 }

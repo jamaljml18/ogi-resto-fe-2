@@ -170,6 +170,7 @@ export default function CateringView({presenter, showWelcome = true, adminStanda
             authMeta={customerAuth.authMeta}
             divisions={customerAuth.divisions}
             onSave={customerAuth.handleSaveProfile}
+            onNotify={customerAuth.showToast}
             onLogout={customerAuth.handleLogout}
           />
         )}
@@ -259,6 +260,7 @@ export default function CateringView({presenter, showWelcome = true, adminStanda
         <CustomerOrderHistoryView
           customer={customerAuth.customer}
           sessionToken={customerAuth.sessionToken}
+          onNotify={customerAuth.showToast}
           onBackToMenu={() => handleSwitchView('menu')}
         />
       ) : (
@@ -369,6 +371,10 @@ export default function CateringView({presenter, showWelcome = true, adminStanda
           authMeta={customerAuth.authMeta}
           divisions={customerAuth.divisions}
           onSave={customerAuth.handleSaveProfile}
+          onLinkGoogle={customerAuth.handleLinkGoogle}
+          onUpdateEmail={customerAuth.handleUpdateEmail}
+          onSetPassword={customerAuth.handleSetPassword}
+          onNotify={customerAuth.showToast}
           onClose={() => customerAuth.setProfileModalOpen(false)}
         />
       )}

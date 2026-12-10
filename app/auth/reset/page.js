@@ -40,12 +40,11 @@ export default function AuthResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [status, setStatus] = useState('checking');
-  const [error, setError] = useState('');
   const [toastMessage, setToastMessage] = useState('');
 
   useEffect(() => {
     if (!toastMessage) return;
-    const timer = setTimeout(() => setToastMessage(''), 4000);
+    const timer = setTimeout(() => setToastMessage(''), 4500);
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
@@ -62,10 +61,10 @@ export default function AuthResetPasswordPage() {
           url.searchParams.get('error');
         if (hashError) {
           if (active) {
-            setError(
+            setToastMessage(
               hashError.toLowerCase().includes('expired')
-                ? 'Tautan reset password sudah kedaluwarsa atau sudah digunakan. Silakan minta tautan baru dari halaman login.'
-                : `Tautan reset password tidak valid: ${hashError}`
+                ? '⚠️ Tautan reset password sudah kedaluwarsa atau sudah digunakan. Silakan minta tautan baru.'
+                : `⚠️ Tautan reset password tidak valid: ${hashError}`
             );
             setStatus('invalid');
           }
@@ -89,12 +88,12 @@ export default function AuthResetPasswordPage() {
           }
         }
         if (active) {
-          setError('Tautan reset password tidak valid atau sudah kedaluwarsa. Minta tautan baru dari halaman login.');
+          setToastMessage('⚠️ Tautan reset password tidak valid atau sudah kedaluwarsa. Minta tautan baru dari halaman login.');
           setStatus('invalid');
         }
       } catch (err) {
         if (active) {
-          setError(err?.message || 'Tautan reset password tidak valid.');
+          setToastMessage(`⚠️ ${err?.message || 'Tautan reset password tidak valid.'}`);
           setStatus('invalid');
         }
       }
@@ -106,13 +105,12 @@ export default function AuthResetPasswordPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setError('');
     if (password.length < 6) {
-      setError('Password baru minimal 6 karakter.');
+      setToastMessage('⚠️ Password baru minimal 6 karakter.');
       return;
     }
     if (password !== confirmPassword) {
-      setError('Konfirmasi password belum cocok.');
+      setToastMessage('⚠️ Konfirmasi password belum cocok.');
       return;
     }
     setStatus('submitting');
@@ -123,7 +121,7 @@ export default function AuthResetPasswordPage() {
       queueFlashToast(savedMsg);
       setStatus('done');
     } catch (err) {
-      setError(err?.message || 'Gagal memperbarui password.');
+      setToastMessage(`⚠️ ${err?.message || 'Gagal memperbarui password.'}`);
       setStatus('ready');
     }
   }
@@ -160,20 +158,6 @@ export default function AuthResetPasswordPage() {
               : 'Gunakan tombol di bawah untuk kembali ke halaman masuk Ogi Resto.'}
           </p>
 
-          {error && (
-            <div className="customer-auth-notice is-error" role="alert">
-              <span className="customer-auth-notice-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 8v4.5" />
-                  <circle cx="12" cy="16" r="0.8" fill="currentColor" stroke="none" />
-                </svg>
-              </span>
-              <div className="customer-auth-notice-copy">
-                <span className="customer-auth-notice-text">{error}</span>
-              </div>
-            </div>
-          )}
           {status === 'done' && (
             <p className="customer-auth-subtitle">
               Password baru Anda telah tersimpan. Klik tombol di bawah untuk masuk ke Ogi Resto.

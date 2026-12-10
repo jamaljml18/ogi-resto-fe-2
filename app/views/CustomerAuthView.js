@@ -94,40 +94,6 @@ function EyeIcon({ open }) {
   );
 }
 
-function AuthNoticeBanner({ tone = 'error', message, onDismiss }) {
-  if (!message) return null;
-
-  return (
-    <div
-      className={`customer-auth-notice is-${tone}`}
-      role={tone === 'error' ? 'alert' : 'status'}
-    >
-      <span className="customer-auth-notice-icon" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 8v4.5" />
-          <circle cx="12" cy="16" r="0.8" fill="currentColor" stroke="none" />
-        </svg>
-      </span>
-
-      <div className="customer-auth-notice-copy">
-        <span className="customer-auth-notice-text">{message}</span>
-      </div>
-
-      {onDismiss && (
-        <button
-          type="button"
-          className="customer-auth-notice-close"
-          onClick={onDismiss}
-          aria-label="Tutup pemberitahuan"
-        >
-          &times;
-        </button>
-      )}
-    </div>
-  );
-}
-
 export default function CustomerAuthView({
   introFinished = true,
   onNotify,
@@ -143,11 +109,21 @@ export default function CustomerAuthView({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
   const [canResend, setCanResend] = useState(false);
   const [presentDone, setPresentDone] = useState(false);
   const [takingTicket, setTakingTicket] = useState(false);
   const configured = isSupabaseAuthConfigured();
+
+  function notifyError(msg) {
+    if (!msg) return;
+    onNotify?.(`⚠️ ${msg}`);
+  }
+
+  useEffect(() => {
+    if (!configured) {
+      onNotify?.('⚠️ Konfigurasi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY belum diisi pada .env.local.');
+    }
+  }, [configured, onNotify]);
 
   const ticketPhase = takingTicket
     ? 'taking'
@@ -166,7 +142,6 @@ export default function CustomerAuthView({
 
   function switchMode(nextMode) {
     setMode(nextMode);
-    setError('');
     setCanResend(false);
   }
 
@@ -179,7 +154,6 @@ export default function CustomerAuthView({
   }
 
   async function handleGoogle() {
-    setError('');
     setBusy(true);
     try {
       await takeTicketAndContinue(
@@ -188,36 +162,31 @@ export default function CustomerAuthView({
       );
     } catch (err) {
       setTakingTicket(false);
-      setError(err?.message || 'Tidak dapat memulai login Google.');
+      notifyError(err?.message || 'Tidak dapat memulai login Google.');
       setBusy(false);
     }
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setError('');
     setCanResend(false);
 
     if (mode === 'forgot') {
       if (!email.trim()) {
-        setError('Alamat email wajib diisi.');
+        notifyError('Alamat email wajib diisi.');
         return;
       }
     } else if (mode === 'register') {
       if (!fullName.trim()) {
-        setError('Nama lengkap wajib diisi.');
+        notifyError('Nama lengkap wajib diisi.');
         return;
       }
       if (!username.trim()) {
-        setError('Nama pengguna (username) wajib diisi.');
-        return;
-      }
-      if (!email.trim()) {
-        setError('Alamat email wajib diisi.');
+        notifyError('Nama pengguna (username) wajib diisi.');
         return;
       }
     } else if (!identifier.trim()) {
-      setError('Email atau nama pengguna wajib diisi.');
+      notifyError('Email atau nama pengguna wajib diisi.');
       return;
     }
 
@@ -230,13 +199,13 @@ export default function CustomerAuthView({
       }
 
       if (password.length < 6) {
-        setError('Password minimal 6 karakter.');
+        notifyError('Password minimal 6 karakter.');
         return;
       }
 
       if (mode === 'register') {
         if (password !== confirmPassword) {
-          setError('Konfirmasi password belum cocok.');
+          notifyError('Konfirmasi password belum cocok.');
           return;
         }
         const res = await customerAuthModel.registerWithEmail({
@@ -265,7 +234,7 @@ export default function CustomerAuthView({
     } catch (err) {
       setTakingTicket(false);
       const msg = err?.message || 'Terjadi kesalahan autentikasi.';
-      setError(msg);
+      notifyError(msg);
       if (msg.toLowerCase().includes('verifikasi')) {
         setCanResend(true);
       }
@@ -277,16 +246,15 @@ export default function CustomerAuthView({
   async function handleResend() {
     const targetEmail = (email || (identifier.includes('@') ? identifier : '')).trim();
     if (!targetEmail) {
-      setError('Masukkan alamat email Anda terlebih dahulu untuk mengirim ulang verifikasi.');
+      notifyError('Masukkan alamat email Anda terlebih dahulu untuk mengirim ulang verifikasi.');
       return;
     }
     setBusy(true);
-    setError('');
     try {
       await customerAuthModel.resendVerificationEmail(targetEmail);
       onNotify?.('✉️ Email verifikasi berhasil dikirim ulang. Periksa kotak masuk Anda.');
     } catch (err) {
-      setError(err?.message || 'Gagal mengirim ulang email verifikasi.');
+      notifyError(err?.message || 'Gagal mengirim ulang email verifikasi.');
     } finally {
       setBusy(false);
     }
@@ -362,14 +330,6 @@ export default function CustomerAuthView({
             </div>
           )}
 
-          {!configured && (
-            <AuthNoticeBanner
-              tone="error"
-              message="Konfigurasi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY belum diisi pada .env.local."
-            />
-          )}
-          <AuthNoticeBanner tone="error" message={error} onDismiss={() => setError('')} />
-
           {mode !== 'forgot' && (
             <>
               <button
@@ -385,7 +345,7 @@ export default function CustomerAuthView({
               </button>
 
               <div className="customer-auth-divider">
-                <span>{mode === 'register' ? 'atau daftar dengan email' : 'atau masuk dengan akun'}</span>
+                <span>{mode === 'register' ? 'atau daftar manual' : 'atau masuk dengan akun'}</span>
               </div>
             </>
           )}
@@ -455,7 +415,12 @@ export default function CustomerAuthView({
             ) : (
               <div className="form-group">
                 <label className="form-label" htmlFor="auth-email">
-                  Email {mode === 'register' && <span className="req">*</span>}
+                  Email{' '}
+                  {mode === 'register' ? (
+                    <span className="checkout-optional">(Opsional)</span>
+                  ) : (
+                    <span className="req">*</span>
+                  )}
                 </label>
                 <div className="customer-input-wrap">
                   <span className="customer-input-icon"><FieldIcon type="mail" /></span>
@@ -463,13 +428,22 @@ export default function CustomerAuthView({
                     id="auth-email"
                     type="email"
                     className="form-input has-leading-icon"
-                    required
+                    required={mode !== 'register'}
                     autoComplete="email"
-                    placeholder="youremail@gmail.com"
+                    placeholder={
+                      mode === 'register'
+                        ? 'youremail@gmail.com (boleh dikosongkan)'
+                        : 'youremail@gmail.com'
+                    }
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
+                {mode === 'register' && (
+                  <small className="customer-field-hint">
+                    Kosongkan jika ingin daftar cepat pakai Nama Pengguna. Email atau Google bisa dihubungkan nanti di Ubah Profil.
+                  </small>
+                )}
               </div>
             )}
 
