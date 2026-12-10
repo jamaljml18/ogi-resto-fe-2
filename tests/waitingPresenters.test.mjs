@@ -158,3 +158,41 @@ test('Unowned legacy browser data is not claimed by a logged-in customer', async
   app.render();await flush();const p=app.render();
   assert.equal(p.pendingOrder,null);assert.ok(app.storage.has('ogi_waiting_payment'));
 });
+
+test('Admin auto-confirm toggle defaults to false and settles pending orders when turned on', async t => {
+  let autoConfirmState = false, refreshed = 0;
+  const toasts = [];
+  const props = {
+    token: 'admin-toggle',
+    active: true,
+    onError() {},
+    showToast: msg => toasts.push(msg),
+    onUpdated: () => { refreshed++; }
+  };
+  const app = await harness('useWaitingPaymentsPresenter.js', 'useWaitingPaymentsPresenter', {
+    waitingPaymentsModel: {
+      async list() {
+        return { payments: autoConfirmState ? [] : [order], hasMore: false, autoConfirm: autoConfirmState };
+      },
+      async setAutoConfirm(next) {
+        autoConfirmState = Boolean(next);
+        return { success: true, autoConfirm: autoConfirmState, autoSettledCount: autoConfirmState ? 1 : 0 };
+      },
+      async pay() { throw Error('Not expected'); },
+      async remove() { throw Error('Not expected'); }
+    }
+  }, props);
+  t.after(() => app.close());
+  app.render(); await flush(); let p = app.render();
+  assert.equal(p.waitingAutoConfirm, false);
+  await p.toggleWaitingAutoConfirm(true);
+  p = app.render();
+  assert.equal(p.waitingAutoConfirm, true);
+  assert.equal(refreshed, 1);
+  assert.equal(toasts.length, 1);
+  assert.match(toasts[0], /Konfirmasi otomatis aktif/);
+  await p.toggleWaitingAutoConfirm(false);
+  p = app.render();
+  assert.equal(p.waitingAutoConfirm, false);
+  assert.equal(toasts.length, 2);
+});

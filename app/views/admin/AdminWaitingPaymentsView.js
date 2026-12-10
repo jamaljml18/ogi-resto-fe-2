@@ -7,6 +7,7 @@ import { dateLabel } from '../../models/dateModel';
 
 export default function AdminWaitingPaymentsView({
   waitingPayments, waitingLoading, waitingError, waitingPage, setWaitingPage, waitingHasMore,
+  waitingAutoConfirm = false, waitingAutoConfirmBusy = false, toggleWaitingAutoConfirm,
   waitingPending, waitingConfirmation, waitingActionError, requestWaitingPaymentAction,
   confirmWaitingPaymentAction, cancelWaitingPaymentAction, refreshWaitingPayments
 }) {
@@ -17,9 +18,48 @@ export default function AdminWaitingPaymentsView({
       <div className="schedule-hero-banner">
         <div className="schedule-hero-title">
           <h3>Menunggu Pembayaran</h3>
-          <p>Pesanan Cash / Transfer masuk ke riwayat pesanan setelah tombol Bayar atau laporan pembayaran yang cocok dikonfirmasi.</p>
+          <p>
+            {waitingAutoConfirm
+              ? 'Mode otomatis aktif: pesanan Cash / Transfer baru langsung dikonfirmasi lunas dan masuk ke Riwayat Pesanan tanpa menunggu Bot WA.'
+              : 'Pesanan Cash / Transfer masuk ke riwayat pesanan setelah tombol Bayar atau laporan pembayaran yang cocok dikonfirmasi.'}
+          </p>
         </div>
         <button type="button" className="btn-outline-admin" onClick={refreshWaitingPayments} disabled={waitingPending}>Muat Ulang</button>
+      </div>
+      <div className={'waiting-auto-toggle-card' + (waitingAutoConfirm ? ' is-auto' : '')}>
+        <div className="waiting-auto-toggle-copy">
+          <div className="waiting-auto-toggle-heading">
+            <span className={'waiting-auto-status-pill ' + (waitingAutoConfirm ? 'is-auto' : 'is-manual')}>
+              {waitingAutoConfirm ? 'Otomatis Aktif' : 'Manual / Bot WA'}
+            </span>
+            <h4>Konfirmasi Pembayaran Otomatis</h4>
+          </div>
+          <p>
+            {waitingAutoConfirm
+              ? 'Aktif (tanpa Bot WA): setiap pesanan Cash / Transfer otomatis dikonfirmasi dan langsung tercatat di Riwayat Pesanan.'
+              : 'Nonaktif (default): pesanan Cash / Transfer menunggu konfirmasi manual lewat tombol Bayar atau otomatis dari Bot WA.'}
+          </p>
+        </div>
+        <div className="waiting-auto-toggle-control">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={waitingAutoConfirm}
+            aria-label="Konfirmasi pembayaran otomatis tanpa Bot WhatsApp"
+            className={'waiting-auto-switch' + (waitingAutoConfirm ? ' is-on' : '')}
+            disabled={waitingPending || waitingAutoConfirmBusy || waitingLoading}
+            onClick={() => toggleWaitingAutoConfirm?.(!waitingAutoConfirm)}
+          >
+            <span className="waiting-auto-switch-thumb" aria-hidden="true" />
+          </button>
+          <span className="waiting-auto-switch-label">
+            {waitingAutoConfirmBusy
+              ? 'Menyimpan...'
+              : waitingAutoConfirm
+                ? 'Otomatis'
+                : 'Manual'}
+          </span>
+        </div>
       </div>
       {waitingConfirmation && <div ref={confirmBox} tabIndex={-1}
         className={'waiting-payment-confirm' + (waitingConfirmation.action === 'delete' ? ' is-delete' : '')}>

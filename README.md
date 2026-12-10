@@ -39,7 +39,7 @@ Aplikasi web pelanggan dan portal admin **Ogi Resto v6**, dibangun dengan **Next
   - Rute `/ogi` merender latar meja makan (`TabletopBackdrop`) seperti halaman login pelanggan tanpa menampilkan buku menu makanan di belakangnya.
   - Halaman **Autentikasi Admin** (`AdminLoginView`) hadir dalam desain **Karcis Pengelola (`OGI-ADM`)** lengkap dengan takik karcis kiri–kanan, garis sobekan perforasi, animasi tangan pelayan, tombol **Masuk ke Panel Admin** full-width, serta tombol **Kembali ke Login Pelanggan** di bagian bawah karcis.
   - Klik **Keluar** atau tombol tutup pada header Panel Admin langsung menghapus sesi admin dan mengembalikan pengguna ke **Halaman Login Admin** (tidak pernah menjatuhkan pengguna ke menu utama tanpa autentikasi).
-- **Manajemen Operasional Lengkap**: Seluruh fitur v5 dipertahankan (**Menu & Jadwal**, **Riwayat Pesanan & CSV** — kini dilengkapi tombol **Hapus Pesanan** beserta dialog konfirmasi yang otomatis menyinkronkan/menghapus data terkait pada **Kasbon Bulanan**, **Menunggu Pembayaran**, **Kasbon Bulanan**, dan **Riwayat Pembayaran**).
+- **Manajemen Operasional Lengkap**: Seluruh fitur v5 dipertahankan (**Menu & Jadwal**, **Riwayat Pesanan & CSV** — dilengkapi tombol **Hapus Pesanan** beserta dialog konfirmasi yang otomatis menyinkronkan/menghapus data terkait pada **Kasbon Bulanan**, **Menunggu Pembayaran** — kini dilengkapi toggle **Konfirmasi Pembayaran Otomatis** dengan default `false` (manual lewat tombol **Bayar** atau Bot WA) yang bila diaktifkan (`true`) akan otomatis melunasi pesanan Cash / Transfer yang sedang menunggu serta langsung melunasi pesanan Cash / Transfer baru tanpa perlu Bot WA, **Kasbon Bulanan**, dan **Riwayat Pembayaran**).
 - **Tab Analitik ML Responsif (`AdminMlInsightsView`)**:
   - Ringkasan segmen pelanggan **RFM K-Means** (jumlah pelanggan, karakteristik segmen, chip metadata periode/versi/silhouette, pencarian & filter segmen, serta kondisi *Belum Cukup Data*).
   - Ringkasan performa **Rekomendasi Menu** (menu paling sering direkomendasikan, minat menu per segmen, 4 kartu KPI funnel *Tayangan → Klik/CTR → Tambah Keranjang/ATC → Pembelian/Konversi*, dan perbandingan evaluasi offline vs *Popularity Baseline*).
@@ -80,7 +80,7 @@ frontend/
 │   │   ├── HeaderView.js              # Brand, WA Bayar, No. Rek, & dropdown akun pelanggan responsif
 │   │   ├── ServerHandTicketStage.js   # Ilustrasi meja makan & animasi tangan pelayan karcis (pelanggan & admin)
 │   │   ├── TabletopBackdrop.js        # Ilustrasi meja jati & properti makan (memoized)
-│   │   └── admin/                     # Portal Admin termasuk AdminLoginView.js (karcis) & AdminMlInsightsView.js (responsif)
+│   │   └── admin/                     # Portal Admin termasuk AdminLoginView.js (karcis), AdminWaitingPaymentsView.js (toggle otomatis), & AdminMlInsightsView.js (responsif)
 │   └── globals.css                    # Sistem desain heritage, buku fisik 3D, responsivitas HP/desktop
 ├── tests/                             # Unit tests presenter (Node test runner)
 └── .env.example                       # Template konfigurasi environment
