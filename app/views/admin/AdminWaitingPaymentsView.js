@@ -27,20 +27,51 @@ export default function AdminWaitingPaymentsView({
         <button type="button" className="btn-outline-admin" onClick={refreshWaitingPayments} disabled={waitingPending}>Muat Ulang</button>
       </div>
       <div className={'waiting-auto-toggle-card' + (waitingAutoConfirm ? ' is-auto' : '')}>
-        <div className="waiting-auto-toggle-copy">
-          <div className="waiting-auto-toggle-heading">
-            <span className={'waiting-auto-status-pill ' + (waitingAutoConfirm ? 'is-auto' : 'is-manual')}>
-              {waitingAutoConfirm ? 'Otomatis Aktif' : 'Manual / Bot WA'}
-            </span>
-            <h4>Konfirmasi Pembayaran Otomatis</h4>
+        <div className="waiting-auto-toggle-lead">
+          <div className={'waiting-auto-icon-box ' + (waitingAutoConfirm ? 'is-auto' : 'is-manual')} aria-hidden="true">
+            {waitingAutoConfirm ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            )}
           </div>
-          <p>
-            {waitingAutoConfirm
-              ? 'Aktif (tanpa Bot WA): setiap pesanan Cash / Transfer otomatis dikonfirmasi dan langsung tercatat di Riwayat Pesanan.'
-              : 'Nonaktif (default): pesanan Cash / Transfer menunggu konfirmasi manual lewat tombol Bayar atau otomatis dari Bot WA.'}
-          </p>
+          <div className="waiting-auto-toggle-copy">
+            <div className="waiting-auto-toggle-heading">
+              <h4>Konfirmasi Pembayaran Otomatis</h4>
+              <span className={'waiting-auto-status-pill ' + (waitingAutoConfirm ? 'is-auto' : 'is-manual')}>
+                <span className="waiting-auto-status-dot" aria-hidden="true" />
+                {waitingAutoConfirm ? 'Otomatis Aktif' : 'Mode Manual / Bot WA'}
+              </span>
+            </div>
+            <p className="waiting-auto-toggle-desc">
+              {waitingAutoConfirm
+                ? 'Setiap pesanan Cash / Transfer langsung dikonfirmasi lunas dan masuk ke Riwayat Pesanan tanpa menunggu Bot WA.'
+                : 'Pesanan Cash / Transfer menunggu konfirmasi manual lewat tombol Bayar atau otomatis dari Bot WA.'}
+            </p>
+            <p className="waiting-auto-toggle-hint">
+              {waitingAutoConfirm
+                ? 'Cocok saat Bot WA sedang perbaikan — matikan kembali bila Bot WA sudah aktif normal.'
+                : 'Default aman saat Bot WA aktif — nyalakan jika Bot WA sedang tidak berjalan atau dalam perbaikan.'}
+            </p>
+          </div>
         </div>
-        <div className="waiting-auto-toggle-control">
+        <div className={'waiting-auto-toggle-control' + (waitingAutoConfirm ? ' is-auto' : '')}>
+          <div className="waiting-auto-switch-meta">
+            <span className="waiting-auto-switch-kicker">Mode</span>
+            <span className="waiting-auto-switch-label">
+              {waitingAutoConfirmBusy
+                ? 'Menyimpan...'
+                : waitingAutoConfirm
+                  ? 'Otomatis'
+                  : 'Manual'}
+            </span>
+          </div>
           <button
             type="button"
             role="switch"
@@ -52,13 +83,6 @@ export default function AdminWaitingPaymentsView({
           >
             <span className="waiting-auto-switch-thumb" aria-hidden="true" />
           </button>
-          <span className="waiting-auto-switch-label">
-            {waitingAutoConfirmBusy
-              ? 'Menyimpan...'
-              : waitingAutoConfirm
-                ? 'Otomatis'
-                : 'Manual'}
-          </span>
         </div>
       </div>
       {waitingConfirmation && <div ref={confirmBox} tabIndex={-1}
