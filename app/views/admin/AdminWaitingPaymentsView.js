@@ -114,8 +114,22 @@ export default function AdminWaitingPaymentsView({
                   <td><strong>{order.user_name}</strong><div className="order-secondary-text">Divisi: {order.division}</div></td>
                   <td>{dateLabel(order.order_date, true)}<div className="order-secondary-text">{order.order_day}</div></td>
                   <td><span className="order-company-badge">{order.company}</span><div className="order-location">{order.location}</div></td>
-                  <td><ul className="order-menu-list">{(order.items || []).filter(item => item && !item._meta).map((item, index) =>
-                    <li key={index}><span>{item.name}</span><span className="order-menu-quantity">×{item.qty}</span></li>)}</ul>
+                  <td><ul className="order-menu-list">{(order.items || []).filter(item => item && !item._meta).map((item, index) => {
+                    const qty = Number(item.qty) || 1;
+                    const isMultiQty = qty > 1;
+                    return (
+                      <li key={index} className={isMultiQty ? 'order-menu-row is-multi-qty' : 'order-menu-row'}>
+                        <span className="order-menu-name">{item.name}</span>
+                        <span
+                          className={'order-menu-quantity' + (isMultiQty ? ' is-multi-qty' : '')}
+                          title={isMultiQty ? `Perhatian: ${qty} porsi` : '1 porsi'}
+                          aria-label={`${qty} porsi`}
+                        >
+                          ×{qty}
+                        </span>
+                      </li>
+                    );
+                  })}</ul>
                     {order.notes && <p className="waiting-payment-notes">Catatan: {order.notes}</p>}</td>
                   <td><strong className="order-amount">{formatRupiah(order.total_price)}</strong></td>
                   <td><div className="payment-history-row-actions waiting-payment-actions">

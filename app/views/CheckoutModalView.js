@@ -29,7 +29,7 @@ export default function CheckoutModalView({
 
   const hasVerifiedProfile = Boolean(customerProfile?.profile_completed);
 
-  const isCash = (formData.paymentMethod || 'Cash') === 'Cash';
+  const isCash = (formData.paymentMethod || 'Kasbon') === 'Cash';
   const activeDateLabel =
     orderMode === 'today'
       ? todayDateStr
@@ -184,7 +184,68 @@ export default function CheckoutModalView({
               </>
             )}
 
-            {/* 4. Lokasi Makanan */}
+            {/* 1. Metode Pembayaran (Default Kasbon) — langsung terlihat di atas Lokasi Pengantaran */}
+            <div className="form-group checkout-payment-group is-top-priority">
+              <label className="form-label checkout-label-row">
+                <span className="heritage-label-with-icon">
+                  <HeritageUiIcon name="wallet" size={15} />
+                  <span>Metode Pembayaran <span className="req">*</span></span>
+                </span>
+                <span className={`checkout-payment-pill ${isCash ? 'is-cash' : 'is-kasbon'}`}>
+                  {isCash ? '✓ Cash / Transfer' : '✓ Dicatat Kasbon'}
+                </span>
+              </label>
+
+              <div className="checkout-payment-segmented">
+                <button
+                  type="button"
+                  className={`checkout-payment-opt ${!isCash ? 'is-active is-kasbon' : ''}`}
+                  aria-pressed={!isCash}
+                  onClick={() => setFormData({ ...formData, paymentMethod: 'Kasbon' })}
+                >
+                  <span className="checkout-payment-emoji" aria-hidden="true">
+                    <HeritageUiIcon name="kasbon" size={20} />
+                  </span>
+                  <div className="checkout-payment-copy">
+                    <strong>Kasbon</strong>
+                    <small>Bayar Nanti</small>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className={`checkout-payment-opt ${isCash ? 'is-active is-cash' : ''}`}
+                  aria-pressed={isCash}
+                  onClick={() => setFormData({ ...formData, paymentMethod: 'Cash' })}
+                >
+                  <span className="checkout-payment-emoji" aria-hidden="true">
+                    <HeritageUiIcon name="cash" size={20} />
+                  </span>
+                  <div className="checkout-payment-copy">
+                    <strong>Cash / Transfer</strong>
+                    <small>Bayar Sekarang</small>
+                  </div>
+                </button>
+              </div>
+
+              {!isCash ? (
+                <div className="checkout-payment-hint is-kasbon heritage-hint-with-icon">
+                  <span className="heritage-hint-icon" aria-hidden="true">
+                    <HeritageUiIcon name="info" size={15} />
+                  </span>
+                  <span>Otomatis dicatat ke tagihan kasbon bulanan Anda.</span>
+                </div>
+              ) : (
+                <div className="checkout-payment-hint is-cash heritage-hint-with-icon">
+                  <span className="heritage-hint-icon" aria-hidden="true">
+                    <HeritageUiIcon name="tip" size={15} />
+                  </span>
+                  <span>Setelah pesan, Nomor Rekening &amp; format bukti transfer WhatsApp akan muncul otomatis.</span>
+                </div>
+              )}
+            </div>
+
+            {/* 2. Lokasi Makanan */}
             <div className="form-group">
               <label className="form-label">
                 Lokasi Pengantaran Makanan <span className="req">*</span>
@@ -205,7 +266,7 @@ export default function CheckoutModalView({
               </datalist>
             </div>
 
-            {/* 5. Catatan / Request Khusus */}
+            {/* 3. Catatan / Request Khusus */}
             <div className="form-group">
               <label className="form-label checkout-label-row">
                 <span className="heritage-label-with-icon">
@@ -222,65 +283,6 @@ export default function CheckoutModalView({
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               />
             </div>
-
-            {/* 6. Metode Pembayaran: Cash / Kasbon */}
-            <div className="form-group checkout-payment-group">
-              <label className="form-label checkout-label-row">
-                <span className="heritage-label-with-icon">
-                  <HeritageUiIcon name="wallet" size={15} />
-                  <span>Metode Pembayaran <span className="req">*</span></span>
-                </span>
-                <span className={`checkout-payment-pill ${isCash ? 'is-cash' : 'is-kasbon'}`}>
-                  {isCash ? '✓ Cash / Transfer' : '✓ Dicatat Kasbon'}
-                </span>
-              </label>
-
-              <div className="checkout-payment-segmented">
-                <button
-                  type="button"
-                  className={`checkout-payment-opt ${isCash ? 'is-active is-cash' : ''}`}
-                  onClick={() => setFormData({ ...formData, paymentMethod: 'Cash' })}
-                >
-                  <span className="checkout-payment-emoji" aria-hidden="true">
-                    <HeritageUiIcon name="cash" size={22} />
-                  </span>
-                  <div className="checkout-payment-copy">
-                    <strong>Cash / Transfer</strong>
-                    <small>Bayar Sekarang</small>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  className={`checkout-payment-opt ${!isCash ? 'is-active is-kasbon' : ''}`}
-                  onClick={() => setFormData({ ...formData, paymentMethod: 'Kasbon' })}
-                >
-                  <span className="checkout-payment-emoji" aria-hidden="true">
-                    <HeritageUiIcon name="kasbon" size={22} />
-                  </span>
-                  <div className="checkout-payment-copy">
-                    <strong>Kasbon</strong>
-                    <small>Bayar Nanti</small>
-                  </div>
-                </button>
-              </div>
-
-              {!isCash ? (
-                <div className="checkout-payment-hint is-kasbon heritage-hint-with-icon">
-                  <span className="heritage-hint-icon" aria-hidden="true">
-                    <HeritageUiIcon name="info" size={16} />
-                  </span>
-                  <span>Pesanan ini akan dicatat ke tagihan kasbon bulanan karyawan Anda.</span>
-                </div>
-              ) : (
-                <div className="checkout-payment-hint is-cash heritage-hint-with-icon">
-                  <span className="heritage-hint-icon" aria-hidden="true">
-                    <HeritageUiIcon name="tip" size={16} />
-                  </span>
-                  <span>Setelah mengirim pesanan, detail Nomor Rekening &amp; format kirim bukti transfer ke WhatsApp pribadi Ogi Resto akan ditampilkan otomatis.</span>
-                </div>
-              )}
-            </div>
           </form>
         </div>
 
@@ -291,7 +293,9 @@ export default function CheckoutModalView({
             className="btn-primary checkout-submit-btn"
             disabled={isSubmitting || cartSummary.totalItems === 0}
           >
-            {isSubmitting ? 'Memproses Pesanan...' : `✓ Konfirmasi Pesanan · ${formatRupiah(cartSummary.totalPrice)}`}
+            {isSubmitting
+              ? 'Memproses Pesanan...'
+              : `✓ Pesan ${isCash ? 'Cash / Transfer' : 'Kasbon'} · ${formatRupiah(cartSummary.totalPrice)}`}
           </button>
         </div>
       </div>

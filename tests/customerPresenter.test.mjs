@@ -53,6 +53,12 @@ test('Checkout blocks stale day catalog and duplicate submissions',async()=>{
 });
 
 
+test('Default payment method is Kasbon',()=>{
+  const app=presenter(async()=>{});
+  const p=app.render();
+  assert.equal(p.formData.paymentMethod,'Kasbon');
+});
+
 test('Cash retry reuses its private token and blocks another checkout while waiting',async()=>{
   const requests=[];let waiting;
   const app=presenter(async body=>{
@@ -60,8 +66,9 @@ test('Cash retry reuses its private token and blocks another checkout while wait
     if(requests.length===1)throw Error('Response lost');
     return {success:true,order:{order_number:'ORD-SYNTHETIC',payment_status:'waiting',payment_status_token:body.paymentToken}};
   },{onWaitingOrder:order=>{waiting=order;}});
-  let p=app.render();p.handleAddToCart('m-21');p=app.render();
+  let p=app.render();p.setFormData({...p.formData,paymentMethod:'Cash'});p.handleAddToCart('m-21');p=app.render();
   await p.handleSubmitOrder(event);p=app.render();await p.handleSubmitOrder(event);p=app.render();
+  assert.equal(requests[0].paymentMethod,'Cash');
   assert.match(requests[0].paymentToken,/^[a-f0-9]{64}$/);
   assert.equal(requests[0].paymentToken,requests[1].paymentToken);
   assert.equal(waiting.payment_status,'waiting');assert.equal(p.showSuccessModal,true);

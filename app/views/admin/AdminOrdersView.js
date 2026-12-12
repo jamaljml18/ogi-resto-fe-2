@@ -487,11 +487,22 @@ export default function AdminOrdersView({refreshOrdersHistory,ordersHistoryError
                               </td>
                               <td>
                                 <ul className="order-menu-list">
-                                  {Array.isArray(ord.items) && ord.items.filter(item => item && !item._meta).map((item, index) => (
-                                    <li key={index}>
-                                      <span>{item.name}</span><span className="order-menu-quantity">×{item.qty}</span>
-                                    </li>
-                                  ))}
+                                  {Array.isArray(ord.items) && ord.items.filter(item => item && !item._meta).map((item, index) => {
+                                    const qty = Number(item.qty) || 1;
+                                    const isMultiQty = qty > 1;
+                                    return (
+                                      <li key={index} className={isMultiQty ? 'order-menu-row is-multi-qty' : 'order-menu-row'}>
+                                        <span className="order-menu-name">{item.name}</span>
+                                        <span
+                                          className={'order-menu-quantity' + (isMultiQty ? ' is-multi-qty' : '')}
+                                          title={isMultiQty ? `Perhatian: ${qty} porsi` : '1 porsi'}
+                                          aria-label={`${qty} porsi`}
+                                        >
+                                          ×{qty}
+                                        </span>
+                                      </li>
+                                    );
+                                  })}
                                 </ul>
                                 {notes && (ordersCompact ? (
                                   <details className="order-notes">

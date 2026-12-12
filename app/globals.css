@@ -5842,8 +5842,9 @@ body {
 .checkout-review-box {
   background: linear-gradient(165deg, #fffcf6 0%, #f9f2e6 100%);
   border: 1px solid #e4d3b8;
-  border-radius: 16px;
-  padding: 15px 16px;
+  border-radius: 15px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
 }
 
 .checkout-review-head {
@@ -5851,10 +5852,10 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
   border-bottom: 1px dashed #e1cfb2;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .checkout-review-mode strong {
@@ -5875,17 +5876,20 @@ body {
 .checkout-review-items {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  max-height: 122px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .checkout-review-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   padding: 0;
   border: 0;
-  font-size: 13px;
+  font-size: 12.8px;
 }
 
 .checkout-review-dish {
@@ -5899,9 +5903,9 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
   background: #ffffff;
   border: 1px solid #eadcc7;
   flex-shrink: 0;
@@ -5925,19 +5929,19 @@ body {
 }
 
 .checkout-review-total {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 9px;
+  padding-top: 9px;
   border-top: 1px dashed #d8c29f;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13.5px;
+  font-size: 13px;
   color: #4f4139;
 }
 
 .checkout-review-total strong {
   font-family: 'Outfit', sans-serif;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
   color: var(--primary);
   font-variant-numeric: tabular-nums;
@@ -5957,7 +5961,16 @@ body {
 }
 
 .checkout-payment-group {
-  margin-top: 14px;
+  margin-top: 10px;
+  margin-bottom: 14px;
+}
+
+.checkout-payment-group.is-top-priority {
+  margin-top: 0;
+  padding: 11px 12px;
+  border-radius: 15px;
+  background: #fdf9f1;
+  border: 1px solid #e7d9c2;
 }
 
 .checkout-payment-pill {
@@ -12780,9 +12793,9 @@ body {
 
 /* Verified profile summary inside Checkout */
 .checkout-verified-profile {
-  margin-bottom: 14px;
-  padding: 13px 15px;
-  border-radius: 14px;
+  margin-bottom: 12px;
+  padding: 10px 13px;
+  border-radius: 13px;
   background: #fbf5ea;
   border: 1px solid #e1cfa9;
 }
@@ -12794,27 +12807,32 @@ body {
   gap: 10px;
 }
 
+.checkout-verified-profile-head .customer-auth-link-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .checkout-verified-eyebrow {
   display: block;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: #8b6637;
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
 .checkout-verified-profile-head strong {
   display: block;
-  font-size: 14.5px;
+  font-size: 14px;
   color: #261916;
 }
 
 .checkout-verified-meta {
   display: block;
-  font-size: 12px;
+  font-size: 11.8px;
   color: #6b5848;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 /* Customer Recommendations — Integrated Top Chapter inside Unified Menu Page */
@@ -16359,5 +16377,98 @@ body {
   .waiting-auto-switch-label {
     min-width: 0;
     text-align: left;
+  }
+}
+
+/* ==========================================================================
+   ADMIN ORDERS & WAITING — HIGH-LEGIBILITY PORTION QUANTITIES (ANTI-MISPACK)
+   ========================================================================== */
+.admin-workspace-area .order-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-workspace-area .order-menu-list li.order-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: #faf6ef;
+  border: 1px solid #ece1cf;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.admin-workspace-area .order-menu-list li.order-menu-row.is-multi-qty {
+  background: linear-gradient(135deg, #fff3f5 0%, #fde8ec 100%);
+  border-color: #e4a3b1;
+  border-left: 3.5px solid #9f1239;
+  box-shadow: 0 2px 8px rgba(159, 18, 57, 0.08);
+}
+
+.admin-workspace-area .order-menu-list li.order-menu-row > .order-menu-name {
+  min-width: 0;
+  overflow-wrap: break-word;
+  color: #2f231e;
+  font-weight: 600;
+}
+
+.admin-workspace-area .order-menu-list li.order-menu-row.is-multi-qty > .order-menu-name {
+  color: #4c0b1c;
+  font-weight: 700;
+}
+
+.admin-workspace-area .order-menu-quantity {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: #f0e5d4;
+  border: 1px solid #d9c3a2;
+  color: #5c3718;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-workspace-area .order-menu-quantity.is-multi-qty {
+  min-width: 48px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #b91c3c 0%, #881337 100%);
+  border: 1px solid #7f1232;
+  color: #ffffff;
+  font-size: 16.5px;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(136, 19, 55, 0.28);
+}
+
+/* Compact checkout modal padding on smaller screens so payment method is visible immediately */
+@media (max-width: 640px) {
+  .checkout-modal-sheet .modal-header {
+    padding: 13px 16px;
+  }
+
+  .checkout-modal-sheet .modal-body {
+    padding: 12px 14px 16px;
+  }
+
+  .checkout-modal-sheet .form-group {
+    margin-bottom: 12px;
+  }
+
+  .checkout-payment-opt {
+    padding: 9px 10px;
   }
 }

@@ -36,13 +36,13 @@ export function useCustomerOrderPresenter({
     division: customerProfile?.division || '',
     location: customerProfile?.default_location || '',
     notes: '',
-    paymentMethod: 'Cash'
+    paymentMethod: 'Kasbon'
   });
 
   if (accountOwner !== activeAccount) {
     setAccountOwner(activeAccount);
     setCart({});
-    setFormData({ userName: '', company: 'PT BMT', division: '', location: '', notes: '', paymentMethod: 'Cash' });
+    setFormData({ userName: '', company: 'PT BMT', division: '', location: '', notes: '', paymentMethod: 'Kasbon' });
     setShowCheckoutModal(false); setShowSuccessModal(false); setLastSubmittedOrder(null); setCheckoutError('');
   }
   useEffect(() => {
@@ -133,7 +133,7 @@ export function useCustomerOrderPresenter({
       division: effectiveFormData.division,
       location: effectiveFormData.location,
       notes: effectiveFormData.notes || '',
-      paymentMethod: effectiveFormData.paymentMethod || 'Cash',
+      paymentMethod: effectiveFormData.paymentMethod || 'Kasbon',
       items: cartSummary.itemsList,
       totalPrice: cartSummary.totalPrice,
       orderDay:
